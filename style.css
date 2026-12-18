@@ -274,19 +274,21 @@ a {
 }
 
 .hero-image {
-  display: none;
-  position: relative;
-  min-height: 320px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: var(--radius);
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
 }
 
+/* Logo del hero: el PNG tiene fondo gris; el filtro lo vuelve negro y
+   "screen" lo hace desaparecer sobre el azul, dejando el caballo en blanco.
+   El ancho se ajusta solo al tamaño de la ventana. */
 .hero-image img {
-  max-height: 220px;
-  opacity: 0.9;
+  width: clamp(140px, 40vw, 240px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  filter: grayscale(1) contrast(3) invert(1);
+  mix-blend-mode: screen;
 }
 
 @media (min-width: 1024px) {
@@ -296,8 +298,9 @@ a {
   .hero h1 {
     font-size: 3rem;
   }
-  .hero-image {
-    display: flex;
+  .hero-image img {
+    /* mínimo 220px, ideal 26% del ancho de la ventana, máximo 380px */
+    width: clamp(220px, 26vw, 380px);
   }
 }
 
