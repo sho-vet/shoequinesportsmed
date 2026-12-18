@@ -7,6 +7,30 @@
   <meta name="description" content="Medicina deportiva equina: diagnóstico, rehabilitación y seguimiento clínico para caballos de alto rendimiento." />
   <link rel="icon" href="images/logo-mark.png" />
   <link rel="stylesheet" href="style.css?v=2" />
+  <style>
+    /* Logo del hero: sin marco, más grande y en blanco sobre el azul */
+    .hero .hero-image {
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero .hero-image img {
+      width: min(100%, 560px);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border: none;
+      border-radius: 0;
+      /* Convierte el fondo gris del PNG en negro y el caballo en blanco;
+         con "screen" el negro desaparece y solo queda el logo blanco */
+      filter: grayscale(1) contrast(3) invert(1);
+      mix-blend-mode: screen;
+    }
+  </style>
 </head>
 <body>
 
@@ -57,7 +81,7 @@
           </div>
         </div>
         <div class="hero-image">
-          <img src="images/logo-mark.png" alt="Logo de SHO Equine Sports Medicine" style="object-fit: contain;" />
+          <img src="images/logo-mark.png" alt="Logo de SHO Equine Sports Medicine" />
         </div>
       </div>
     </section>
@@ -73,7 +97,7 @@
         <div class="grid grid-sm-2 grid-lg-3 mt-8">
           <div class="card pillar">
             <h3>Diagnóstico por imagen</h3>
-            <p>Radiografía, ecografía y endoscopia interpretadas por especialistas en deporte equino.</p>
+            <p>Radiografía, ecografía y endoscopia con interpretación especializada en deporte equino.</p>
           </div>
           <div class="card pillar">
             <h3>Historia clínica digital</h3>
