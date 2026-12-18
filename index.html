@@ -19,11 +19,12 @@
       justify-content: center;
     }
     .hero .hero-image img {
-      width: min(100%, 640px);
-      max-width: none;
-      max-height: none;
+      /* Crece y se encoge con el ancho de la ventana:
+         mínimo 160px, ideal 30% del ancho, máximo 420px */
+      width: clamp(160px, 30vw, 420px);
+      max-width: 100%;
       height: auto;
-      transform: scale(1.35);
+      transform: none;
       aspect-ratio: 1 / 1;
       object-fit: contain;
       border: none;
@@ -32,6 +33,11 @@
          con "screen" el negro desaparece y solo queda el logo blanco */
       filter: grayscale(1) contrast(3) invert(1);
       mix-blend-mode: screen;
+    }
+    /* Cuando el logo baja debajo del texto (pantallas angostas), más pequeño */
+    @media (max-width: 860px) {
+      .hero .hero-image { margin-top: 2rem; }
+      .hero .hero-image img { width: clamp(140px, 45vw, 260px); }
     }
   </style>
 </head>
