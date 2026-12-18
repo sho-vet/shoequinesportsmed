@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sobre Mí | SHO Equine Sports Medicine</title>
+  <meta name="description" content="Conoce SHO Equine Sports Medicine, al Dr. Santiago y a las empresas aliadas que nos acompañan." />
+  <link rel="icon" href="images/logo-mark.png" />
+  <link rel="stylesheet" href="style.css?v=2" />
+  <style>
+    /* Estilos propios de esta página. Si prefieres, muévelos a style.css */
+    .mission {
+      text-align: center;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .mission p {
+      font-style: italic;
+      font-size: 1.15rem;
+      line-height: 1.7;
+    }
+    .about-split {
+      display: grid;
+      gap: 2.5rem;
+      align-items: start;
+    }
+    @media (min-width: 860px) {
+      .about-split { grid-template-columns: 1fr 1fr; }
+      .about-split.reverse .about-media { order: 2; }
+    }
+    .about-media img {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      display: block;
+      object-fit: cover;
+    }
+    .about-media h2 { margin-bottom: 1.25rem; }
+    .about-text p { line-height: 1.75; margin-bottom: 1.1rem; }
+    .about-role {
+      font-size: 0.95rem;
+      opacity: 0.75;
+      margin-top: -0.5rem;
+      margin-bottom: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <img class="navbar-logo" src="images/logo-mark.png" alt="" />
+        <span class="navbar-title">SHO <span>Equine Sports Medicine</span></span>
+      </a>
+
+      <nav class="navbar-links" aria-label="Navegación principal">
+        <a href="index.html">Inicio</a>
+        <a href="educacion-continuada.html">Educación Continuada</a>
+        <a href="sobre-mi.html" class="active">Sobre Mí</a>
+        <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="contacto.html">Contacto</a>
+      </nav>
+
+      <div class="navbar-right">
+        <a href="acceso-propietarios.html" class="btn btn-primary">Acceso Propietarios</a>
+        <button class="navbar-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menú">☰</button>
+      </div>
+    </div>
+
+    <nav id="mobile-menu" class="navbar-mobile" aria-label="Navegación principal móvil">
+      <div class="container">
+        <a href="index.html">Inicio</a>
+        <a href="educacion-continuada.html">Educación Continuada</a>
+        <a href="sobre-mi.html">Sobre Mí</a>
+        <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="contacto.html">Contacto</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- 1. MISIÓN -->
+    <section class="section-tight">
+      <div class="container">
+        <div class="mission">
+          <p class="eyebrow">Nuestra misión</p>
+          <p>En SHO Equine Sports Medicine cuidamos al caballo atleta con criterio clínico, tecnología y cercanía, para que cada binomio compita sano y llegue más lejos.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LA CLÍNICA -->
+    <section id="clinica">
+      <div class="container">
+        <div class="about-split">
+          <div class="about-media">
+            <p class="eyebrow">La clínica</p>
+            <h2>Medicina deportiva pensada para el caballo atleta</h2>
+          </div>
+
+          <div class="about-text">
+            <p>SHO Equine Sports Medicine nació en 1996 en Bogotá, Colombia, con una idea sencilla: que los caballos de deporte reciban una atención tan especializada como la que recibe cualquier atleta de alto rendimiento.</p>
+            <p>Trabajamos en diagnóstico por imagen, manejo de lesiones, rehabilitación y seguimiento del rendimiento. Cada paciente tiene su historia clínica digital, con atenciones, vacunas y procedimientos en orden cronológico, y los propietarios pueden hablar directamente con su veterinario desde el perfil del caballo.</p>
+            <p>Acompañamos a caballos de salto, adiestramiento, paso peruano y endurance tanto en su entrenamiento como en las competencias, y a los jinetes y propietarios que confían en nosotros para tomar mejores decisiones sobre su salud.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SANTIAGO -->
+    <section id="santiago">
+      <div class="container">
+        <div class="about-split reverse">
+          <div class="about-media">
+            <p class="eyebrow">Director médico</p>
+            <h2>Dr. Santiago Hernández Ospina</h2>
+            <p class="about-role">Médico veterinario · Medicina deportiva equina</p>
+            <img src="images/hero-horse.svg" alt="Retrato del Dr. Santiago" />
+          </div>
+
+          <div class="about-text">
+            <p>El Dr. Santiago Hernández Ospina es un médico veterinario colombiano con 31 años de trayectoria en medicina equina deportiva, egresado de la Universidad de La Salle, en Bogotá. Atiende pacientes en Colombia, Perú, Ecuador, Estados Unidos y varios países de Centroamérica. En 2027 empieza a trabajar también en Argentina.</p>
+            <p>Su trabajo se centra en el diagnóstico de cojeras, la ecografía musculoesquelética y la rehabilitación, entre otras áreas. Ha acompañado a binomios en 3 Juegos Ecuestres Mundiales, 3 Juegos Panamericanos, 5 Juegos Bolivarianos, 4 Juegos Centroamericanos, 4 Campeonatos Absolutos de España y 4 Juegos Nacionales de Colombia. En el país también ha estado en campeonatos de polo y carreras de endurance.</p>
+            <p>En el Caballo Peruano de Paso ha sido veterinario oficial en 8 Concursos Nacionales en Lima, 3 Campeonatos Centroamericanos y 5 Campeonatos Nacionales en Panamá y Ecuador. Además, dos yeguas bajo su cuidado clasificaron a la Heredera Cup.</p>
+            <p>Para Santiago, una buena práctica empieza por un diagnóstico preciso y sigue con el tratamiento adecuado. Ese proceso se construye junto al propietario, el entrenador y el jinete, sin perder de vista al protagonista: el caballo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. EMPRESAS ALIADAS -->
+    <section id="aliados">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Empresas aliadas</p>
+          <h2>Aliados de confianza para el deporte ecuestre</h2>
+          <p>Trabajamos junto a estas empresas para ofrecer un servicio completo a propietarios y caballos</p>
+        </div>
+
+        <div class="grid grid-sm-2 grid-lg-3 mt-8">
+          <div class="card partner-card" id="mare">
+            <span class="mark">M</span>
+            <h3>MARE</h3>
+            <!-- TODO: reemplaza "#" por la URL oficial real de MARE -->
+            <a href="#" target="_blank" rel="noopener noreferrer">Visitar sitio web →</a>
+          </div>
+
+          <div class="card partner-card" id="animal-sports">
+            <span class="mark">AS</span>
+            <h3>ANIMAL SPORTS</h3>
+            <!-- TODO: reemplaza "#" por la URL oficial real de ANIMAL SPORTS -->
+            <a href="#" target="_blank" rel="noopener noreferrer">Visitar sitio web →</a>
+          </div>
+
+          <div class="card partner-card" id="tienda-herrajes">
+            <span class="mark">TH</span>
+            <h3>TIENDA HERRAJES</h3>
+            <!-- TODO: reemplaza "#" por la URL oficial real de TIENDA HERRAJES -->
+            <a href="#" target="_blank" rel="noopener noreferrer">Visitar sitio web →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 SHO Equine Sports Medicine. Todos los derechos reservados.</p>
+      <nav class="footer-links" aria-label="Enlaces legales">
+        <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="contacto.html">Contacto</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="nav.js?v=2"></script>
+</body>
+</html>
