@@ -4,9 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Contacto | SHO Equine Sports Medicine</title>
-  <meta name="description" content="Conoce a SHO Equine Sports Medicine y escríbenos para resolver tus dudas." />
+  <meta name="description" content="Contacta a SHO Equine Sports Medicine por teléfono, WhatsApp o con el formulario." />
   <link rel="icon" href="images/logo-mark.png" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
+  <style>
+    .contact-block { margin-top: 2rem; }
+    .contact-block .eyebrow { margin-bottom: 0.25rem; }
+    .contact-block p { margin-top: 0.25rem; }
+    .contact-block .hero-actions { justify-content: center; margin-top: 1rem; }
+    .field-row { display: grid; gap: 0 1rem; }
+    @media (min-width: 560px) { .field-row { grid-template-columns: 1fr 1fr; } }
+    .form-status { margin-top: 1rem; font-size: 0.875rem; text-align: center; }
+    .form-status.ok { color: #2f7a4b; }
+    .form-status.error { color: #b3412f; }
+  </style>
 </head>
 <body>
 
@@ -20,13 +31,13 @@
       <nav class="navbar-links" aria-label="Navegación principal">
         <a href="index.html">Inicio</a>
         <a href="educacion-continuada.html">Educación Continuada</a>
-        <a href="empresas-colaboradoras.html">Empresas Colaboradoras</a>
         <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="sobre-mi.html">Sobre Mí</a>
         <a href="contacto.html" class="active">Contacto</a>
       </nav>
 
       <div class="navbar-right">
-        <a href="acceso-propietarios.html" class="btn btn-primary">Acceso Propietarios</a>
+        <a href="acceso-propietarios.html" class="btn btn-primary">Iniciar sesión</a>
         <button class="navbar-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menú">☰</button>
       </div>
     </div>
@@ -35,67 +46,91 @@
       <div class="container">
         <a href="index.html">Inicio</a>
         <a href="educacion-continuada.html">Educación Continuada</a>
-        <a href="empresas-colaboradoras.html">Empresas Colaboradoras</a>
         <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="sobre-mi.html">Sobre Mí</a>
         <a href="contacto.html">Contacto</a>
       </div>
     </nav>
   </header>
 
   <main>
-    <!-- Sobre nosotros / about me -->
+    <!-- Contacto directo -->
     <section class="section-tight">
       <div class="container">
         <div class="section-heading">
-          <p class="eyebrow">Quiénes somos</p>
+          <p class="eyebrow">Contacto directo</p>
           <h2>Contacta a SHO Equine Sports Medicine</h2>
-          <p>
-            ¿Tu caballo está en problemas? Llámame o escríbeme para ver cómo te puedo ayudar. Puedes dejar tu información en el formulario de abajo o llamarme directamente haciendo click en este botón:</p>
- <div class="hero-actions" style="justify-content: center;">
+          <p>¿Tu caballo está en problemas? Llámame o escríbeme para ver cómo te puedo ayudar. Puedes dejar tu información en el formulario de abajo o llamarme directamente haciendo clic en este botón:</p>
+          <div class="hero-actions" style="justify-content: center;">
             <a href="tel:+573203442854" class="btn btn-primary">📞 Llamar ahora</a>
-<p class="eyebrow">¿Prefieres escribirle?</p>
-   <p> No hay problema. Haz clic aquí abajo y enviarás un mensaje por WhatsApp. Recuerda que el Dr. Santiago está bajo hora de Colombia.</p>
- <div class="hero-actions" style="justify-content: center;">
-            <div class="hero-actions" style="justify-content: center;">
-            <a href="https://wa.me/573203442854?text=Hola,%20Dr.%20Santiago%2C%20te%20escribo%20desde%20la%20p%C3%A1gina%20web%20de%20SHO%20Equine%20Sports%20Medicine."
-               class="btn btn-primary"
-               target="_blank"
-               rel="noopener noreferrer">
-              Escribir por WhatsApp
-            </a>
+          </div>
+
+          <div class="contact-block">
+            <p class="eyebrow">¿Prefieres escribirle?</p>
+            <p>No hay problema. Haz clic aquí abajo y enviarás un mensaje por WhatsApp. Ten en cuenta que el Dr. Santiago atiende en hora de Colombia.</p>
+            <div class="hero-actions">
+              <a href="https://wa.me/573203442854?text=Hola%2C%20Dr.%20Santiago%2C%20te%20escribo%20desde%20la%20p%C3%A1gina%20web%20de%20SHO%20Equine%20Sports%20Medicine."
+                 class="btn btn-primary"
+                 target="_blank"
+                 rel="noopener noreferrer">
+                Escribir por WhatsApp
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Contacto -->
+    <!-- Formulario -->
     <section>
       <div class="container">
         <div class="section-heading">
-          <p class="eyebrow">Contacto</p>
+          <p class="eyebrow">Formulario</p>
           <h2>Hablemos del rendimiento de tu caballo</h2>
-          <p>Responde el formulario y nuestro equipo te contactará lo más pronto posible.</p>
+          <p>Responde el formulario y te contactaré lo más pronto posible.</p>
         </div>
 
         <div class="max-w-form mt-8">
           <div class="card">
-            <form onsubmit="event.preventDefault(); alert('Esto es una maqueta estática — conéctala a tu backend real.');">
+            <!-- TODO: reemplaza TU_ID_DE_FORMSPREE por el código que te da Formspree (ej. xyzabcde) -->
+            <form id="contact-form" action="https://formspree.io/f/TU_ID_DE_FORMSPREE" method="POST">
+              <input type="hidden" name="_subject" value="Nuevo mensaje desde la web de SHO Equine Sports Medicine" />
+              <!-- Campo trampa contra bots: las personas no lo ven -->
+              <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
+
               <div class="field">
                 <label for="nombre">Nombre completo</label>
-                <input id="nombre" type="text" required />
+                <input id="nombre" name="nombre" type="text" required />
               </div>
               <div class="field">
                 <label for="email">Correo electrónico</label>
-                <input id="email" type="email" required />
+                <input id="email" name="email" type="email" required />
               </div>
               <div class="field">
-                <label for="telefono">Teléfono (opcional)</label>
-                <input id="telefono" type="tel" />
+                <label for="telefono">Celular</label>
+                <input id="telefono" name="telefono" type="tel" autocomplete="tel" placeholder="+57 300 000 0000" required />
+                <p class="field-hint">Incluye el indicativo del país.</p>
+              </div>
+              <div class="field">
+                <label for="caballo">Nombre del caballo (opcional)</label>
+                <input id="caballo" name="caballo" type="text" />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="ciudad">Ciudad donde está el caballo</label>
+                  <input id="ciudad" name="ciudad_caballo" type="text" required />
+                </div>
+                <div class="field">
+                  <label for="pais">País donde está el caballo</label>
+                  <input id="pais" name="pais_caballo" type="text" required />
+                </div>
               </div>
               <div class="field">
                 <label for="mensaje">Mensaje</label>
-                <textarea id="mensaje" rows="5" required></textarea>
+                <textarea id="mensaje" name="mensaje" rows="5" required></textarea>
               </div>
               <button type="submit" class="btn btn-primary btn-block">Enviar mensaje</button>
+              <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
             </form>
           </div>
         </div>
@@ -107,13 +142,45 @@
     <div class="container">
       <p>&copy; 2026 SHO Equine Sports Medicine. Todos los derechos reservados.</p>
       <nav class="footer-links" aria-label="Enlaces legales">
-        <a href="empresas-colaboradoras.html">Empresas Colaboradoras</a>
         <a href="agendar-consulta.html">Agendar Consulta</a>
         <a href="contacto.html">Contacto</a>
       </nav>
     </div>
   </footer>
 
+  <script>
+    // Envía el formulario sin salir de la página y muestra un aviso
+    const form = document.getElementById('contact-form');
+    const statusMsg = document.getElementById('form-status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      statusMsg.className = 'form-status';
+      statusMsg.textContent = 'Enviando…';
+
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'Accept': 'application/json' }
+        });
+        if (res.ok) {
+          form.reset();
+          statusMsg.classList.add('ok');
+          statusMsg.textContent = '¡Gracias! Tu mensaje ya me llegó. Te responderé lo más pronto posible.';
+        } else {
+          throw new Error();
+        }
+      } catch {
+        statusMsg.classList.add('error');
+        statusMsg.textContent = 'No se pudo enviar. Intenta de nuevo o escríbeme por WhatsApp.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
   <script src="nav.js?v=2"></script>
 </body>
 </html>
