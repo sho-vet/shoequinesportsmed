@@ -43,6 +43,16 @@
       hyphens: auto;
       -webkit-hyphens: auto;
     }
+    /* Logo negro bajo el título de la sección SHO: sin el fondo gris del PNG */
+    .about-media .about-logo {
+      width: min(100%, 300px);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 0;
+      filter: grayscale(1) contrast(3);
+      mix-blend-mode: multiply;
+    }
     .about-role {
       font-size: 0.95rem;
       opacity: 0.75;
@@ -104,6 +114,7 @@
           <div class="about-media">
             <p class="eyebrow">SHO Equine Sports Medicine</p>
             <h2>Medicina deportiva pensada para el caballo atleta</h2>
+            <img class="about-logo" src="images/logo-mark.png" alt="Logo de SHO Equine Sports Medicine" />
           </div>
 
           <div class="about-text">
@@ -120,7 +131,7 @@
       <div class="container">
         <div class="about-split reverse">
           <div class="about-media">
-            <p class="eyebrow">Tu veterinario</p>
+            <p class="eyebrow">Director médico</p>
             <h2>Dr. Santiago Hernández Ospina</h2>
             <p class="about-role">Médico veterinario · Medicina deportiva equina</p>
             <img src="images/hero-horse.svg" alt="Retrato del Dr. Santiago" />
