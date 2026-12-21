@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mi perfil | SHO Equine Sports Medicine</title>
+  <meta name="description" content="Portal de propietarios de SHO Equine Sports Medicine." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="images/logo-mark.png" />
+  <link rel="stylesheet" href="style.css?v=6" />
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <img class="navbar-logo" src="images/logo-mark.png" alt="" />
+        <span class="navbar-title">SHO <span>Equine Sports Medicine</span></span>
+      </a>
+
+      <nav class="navbar-links" aria-label="Navegación principal">
+        <a href="index.html">Inicio</a>
+        <a href="educacion-continuada.html">Educación Continuada</a>
+        <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="sobre-mi.html">Sobre Mí</a>
+        <a href="contacto.html">Contacto</a>
+      </nav>
+
+      <div class="navbar-right">
+        <a href="portal.html" class="btn btn-primary">Mi portal</a>
+        <button class="navbar-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menú">☰</button>
+      </div>
+    </div>
+
+    <nav id="mobile-menu" class="navbar-mobile" aria-label="Navegación principal móvil">
+      <div class="container">
+        <a href="index.html">Inicio</a>
+        <a href="educacion-continuada.html">Educación Continuada</a>
+        <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="sobre-mi.html">Sobre Mí</a>
+        <a href="contacto.html">Contacto</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <div class="container">
+        <a class="back-link" href="portal.html">← Volver al portal</a>
+
+        <div class="portal-head">
+          <div class="perfil-head">
+            <div id="avatar" class="avatar" aria-hidden="true"></div>
+            <div>
+              <h2 id="p-nombre">Cargando…</h2>
+              <p id="p-user" class="perfil-user"></p>
+              <p id="p-sub" class="perfil-ocupacion"></p>
+            </div>
+          </div>
+          <div class="portal-actions">
+            <button id="btn-editar" class="btn btn-secondary" type="button" hidden>Editar perfil</button>
+          </div>
+        </div>
+
+        <!-- Datos -->
+        <div class="card portal-panel">
+          <h3>Datos de contacto</h3>
+          <dl id="p-datos" class="ficha"></dl>
+        </div>
+
+        <!-- Editar -->
+        <div id="panel-editar" class="card portal-panel max-w-form" style="margin-left: 0;" hidden>
+          <h3>Editar perfil</h3>
+          <form id="form-perfil">
+            <div class="field">
+              <label for="f-nombre">Nombre completo</label>
+              <input id="f-nombre" name="nombre_completo" type="text" required />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="f-telefono">Celular</label>
+                <input id="f-telefono" name="telefono" type="tel" placeholder="+57 300 000 0000" />
+                <p class="field-hint">Incluye el indicativo del país.</p>
+              </div>
+              <div class="field">
+                <label for="f-pais">País de residencia</label>
+                <input id="f-pais" name="pais" type="text" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="f-cumple">Cumpleaños (opcional)</label>
+                <input id="f-cumple" name="fecha_nacimiento" type="date" />
+              </div>
+              <div class="field">
+                <label for="f-ocupacion">Ocupación (opcional)</label>
+                <input id="f-ocupacion" name="ocupacion" type="text" list="ocupaciones" placeholder="Escribe o elige una" />
+                <datalist id="ocupaciones">
+                  <option value="Propietario"></option>
+                  <option value="Jinete"></option>
+                  <option value="Amazona"></option>
+                  <option value="Entrenador"></option>
+                  <option value="Criador"></option>
+                  <option value="Caballerizo"></option>
+                  <option value="Herrador"></option>
+                </datalist>
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-foto">Foto de perfil (opcional)</label>
+              <input id="f-foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" />
+              <p class="field-hint">JPG o PNG. Si ya tienes foto y eliges otra, se reemplaza.</p>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Guardar cambios</button>
+              <button type="button" class="btn btn-secondary" id="cancelar">Cancelar</button>
+            </div>
+            <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <!-- Caballos -->
+        <div class="portal-panel">
+          <h3 id="t-caballos" style="color: var(--navy);">Caballos</h3>
+          <div id="p-caballos" class="grid grid-sm-2 grid-lg-3"></div>
+        </div>
+
+        <p id="page-status" class="form-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 SHO Equine Sports Medicine. Todos los derechos reservados.</p>
+      <nav class="footer-links" aria-label="Enlaces legales">
+        <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="contacto.html">Contacto</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js?v=1"></script>
+  <script src="js/portal.js?v=3"></script>
+  <script>
+    const pedido = new URLSearchParams(window.location.search).get('id');
+    const pageStatus = document.getElementById('page-status');
+    const form = document.getElementById('form-perfil');
+    let ctx = null;
+    let perfil = null;
+    let propio = true;
+
+    function cumpleTexto(iso) {
+      if (!iso) return '';
+      const [, m, d] = iso.split('-').map(Number);
+      return new Date(2000, m - 1, d).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' });
+    }
+
+    async function pintar() {
+      const nombre = perfil.nombre_completo || 'Sin nombre';
+      document.title = nombre + ' | SHO Equine Sports Medicine';
+      document.getElementById('p-nombre').textContent = nombre;
+      document.getElementById('p-user').textContent = perfil.username ? '@' + perfil.username : '';
+      document.getElementById('p-sub').textContent = [perfil.ocupacion, perfil.pais].filter(Boolean).join(' · ');
+
+      const avatar = document.getElementById('avatar');
+      avatar.textContent = nombre.trim().charAt(0).toUpperCase();
+      if (perfil.foto_path) {
+        const m = await urlsFotos([perfil.foto_path]);
+        if (m[perfil.foto_path]) {
+          avatar.textContent = '';
+          avatar.innerHTML = `<img class="avatar" src="${escapar(m[perfil.foto_path])}" alt="Foto de ${escapar(nombre)}" />`;
+        }
+      }
+
+      const filas = [
+        ['Celular', perfil.telefono],
+        ['Correo', perfil.email],
+        ['País', perfil.pais],
+        ['Cumpleaños', cumpleTexto(perfil.fecha_nacimiento)],
+        ['Ocupación', perfil.ocupacion]
+      ].filter(([, v]) => v);
+      document.getElementById('p-datos').innerHTML = filas.length
+        ? filas.map(([k, v]) => `<dt>${k}</dt><dd>${escapar(v)}</dd>`).join('')
+        : '<dd style="grid-column: 1 / -1; color: rgba(10,10,10,0.55);">Sin datos todavía.</dd>';
+    }
+
+    async function cargarCaballos() {
+      const { data } = await sb
+        .from('caballos')
+        .select('id, owner_id, nombre, raza, edad, fecha_nacimiento, disciplina, club, ciudad, pais, prepagada, foto_url')
+        .eq('owner_id', perfil.id)
+        .order('nombre');
+      const lista = data || [];
+      const fotos = await urlsFotos(lista.map((c) => c.foto_url));
+      document.getElementById('t-caballos').textContent = propio ? 'Mis caballos' : 'Caballos';
+      document.getElementById('p-caballos').innerHTML = lista.length
+        ? lista.map((c) => horseCard(c, '', fotos)).join('')
+        : '<p style="color: rgba(10,10,10,0.6);">Sin caballos registrados.</p>';
+    }
+
+    document.getElementById('btn-editar').onclick = () => {
+      ['nombre_completo', 'telefono', 'pais', 'fecha_nacimiento', 'ocupacion'].forEach((k) => {
+        form.elements[k].value = perfil[k] ?? '';
+      });
+      form.elements.foto.value = '';
+      document.getElementById('panel-editar').hidden = false;
+      document.getElementById('panel-editar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    document.getElementById('cancelar').onclick = () => { document.getElementById('panel-editar').hidden = true; };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const st = document.getElementById('form-status');
+      const boton = form.querySelector('button[type="submit"]');
+      boton.disabled = true;
+      showStatus(st, 'Guardando…');
+
+      const cambios = {};
+      ['nombre_completo', 'telefono', 'pais', 'fecha_nacimiento', 'ocupacion'].forEach((k) => {
+        const v = form.elements[k].value.trim();
+        cambios[k] = v === '' ? null : v;
+      });
+
+      const archivo = form.elements.foto.files[0];
+      if (archivo) {
+        showStatus(st, 'Subiendo la foto…');
+        try {
+          cambios.foto_path = await subirFoto(archivo, `${perfil.id}/perfil.jpg`);
+        } catch (err) {
+          boton.disabled = false;
+          showStatus(st, dbErrorEs(err), 'error');
+          return;
+        }
+      }
+
+      const { error } = await sb.from('profiles').update(cambios).eq('id', perfil.id);
+      boton.disabled = false;
+      if (error) {
+        showStatus(st, dbErrorEs(error), 'error');
+        return;
+      }
+      Object.assign(perfil, cambios);
+      document.getElementById('panel-editar').hidden = true;
+      showStatus(st, '');
+      await pintar();
+      showStatus(pageStatus, 'Perfil actualizado.', 'ok');
+    });
+
+    (async () => {
+      ctx = await requireSession();
+      if (!ctx) return;
+
+      if (pedido && pedido !== ctx.session.user.id) {
+        if (!ctx.esVet) {
+          window.location.href = 'perfil.html';
+          return;
+        }
+        const { data } = await sb
+          .from('profiles')
+          .select('id, username, nombre_completo, telefono, email, role, pais, fecha_nacimiento, ocupacion, foto_path')
+          .eq('id', pedido)
+          .maybeSingle();
+        if (!data) {
+          document.getElementById('p-nombre').textContent = 'Perfil no encontrado';
+          return;
+        }
+        perfil = data;
+        propio = false;
+        document.querySelector('.back-link').textContent = '← Volver al panel';
+      } else {
+        perfil = ctx.perfil;
+        perfil.id = perfil.id || ctx.session.user.id;
+        document.getElementById('btn-editar').textContent = 'Editar mi perfil';
+      }
+
+      document.getElementById('btn-editar').hidden = false;
+      await pintar();
+      cargarCaballos();
+    })();
+  </script>
+  <script src="nav.js?v=2"></script>
+</body>
+</html>

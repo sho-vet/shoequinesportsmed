@@ -7,19 +7,7 @@
   <meta name="description" content="Portal de propietarios de SHO Equine Sports Medicine." />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="images/logo-mark.png" />
-  <link rel="stylesheet" href="style.css?v=4" />
-  <style>
-    .portal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
-    .portal-head h2 { margin: 0; color: var(--navy); }
-    .portal-head p { margin: 0.25rem 0 0; color: rgba(10,10,10,0.6); }
-    .horse-card h3 { margin: 0; color: var(--navy); font-size: 1.125rem; }
-    .horse-card dl { margin: 0.75rem 0 0; display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; font-size: 0.875rem; }
-    .horse-card dt { color: rgba(10,10,10,0.55); }
-    .horse-card dd { margin: 0; }
-    .horse-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); margin-bottom: 1rem; background: var(--navy-50); }
-    .empty-state { text-align: center; color: rgba(10,10,10,0.65); }
-    .empty-state .btn { margin-top: 1rem; }
-  </style>
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
 
@@ -39,7 +27,7 @@
       </nav>
 
       <div class="navbar-right">
-        <a href="acceso-propietarios.html" class="btn btn-primary">Iniciar sesión</a>
+        <a href="portal.html" class="btn btn-primary">Mi portal</a>
         <button class="navbar-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menú">☰</button>
       </div>
     </div>
@@ -60,19 +48,48 @@
       <div class="container">
         <div class="portal-head">
           <div>
-            <p class="eyebrow" style="margin-bottom: 0.25rem;">Portal de propietarios</p>
+            <p class="eyebrow" id="eyebrow" style="margin-bottom: 0.25rem;">Portal de propietarios</p>
             <h2 id="saludo">Hola</h2>
             <p id="subtitulo">Cargando tu información…</p>
           </div>
-          <button id="logout" class="btn btn-secondary" type="button">Cerrar sesión</button>
+          <div class="portal-actions">
+            <button id="btn-agregar" class="btn btn-primary" type="button" hidden>+ Agregar caballo</button>
+            <a id="btn-perfil" class="btn btn-secondary" href="perfil.html" hidden>Mi perfil</a>
+            <button id="logout" class="btn btn-secondary" type="button">Cerrar sesión</button>
+          </div>
         </div>
 
-        <div id="caballos" class="grid grid-sm-2 grid-lg-3 mt-8"></div>
-        <div id="vacio" class="card empty-state mt-8" hidden>
-          <p><strong>Todavía no tienes caballos vinculados a tu cuenta.</strong></p>
-          <p>Cuando el Dr. Santiago registre a tus caballos, aparecerán aquí con su historia clínica.</p>
-          <a class="btn btn-primary" href="contacto.html">Escribirle al Dr. Santiago</a>
+        <!-- Formulario para agregar caballo (oculto hasta que se pide) -->
+        <div id="panel-agregar" class="card portal-panel max-w-form" style="margin-left: 0;" hidden>
+          <h3>Agregar caballo</h3>
+          <form id="form-caballo"></form>
         </div>
+
+        <!-- Pestañas: solo las ve el veterinario -->
+        <div id="tabs" class="tabs" role="tablist" hidden>
+          <button class="tab" role="tab" aria-selected="true" data-tab="caballos">Caballos</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="propietarios">Propietarios</button>
+        </div>
+
+        <!-- Caballos -->
+        <div id="vista-caballos">
+          <div id="buscar-caballos-wrap" class="mt-8" hidden>
+            <input id="buscar-caballos" class="search" type="search" placeholder="Buscar caballo o propietario…" />
+          </div>
+          <div id="caballos" class="grid grid-sm-2 grid-lg-3 mt-8"></div>
+          <div id="vacio" class="card empty-state mt-8" hidden>
+            <p><strong>Todavía no tienes caballos registrados.</strong></p>
+            <p>Agrégalos para que el Dr. Santiago pueda llevar su historia clínica.</p>
+            <button class="btn btn-primary" type="button" data-accion="agregar">+ Agregar mi primer caballo</button>
+          </div>
+        </div>
+
+        <!-- Propietarios (solo veterinario) -->
+        <div id="vista-propietarios" class="mt-8" hidden>
+          <input id="buscar-propietarios" class="search" type="search" placeholder="Buscar por nombre, usuario, correo o celular…" />
+          <div id="propietarios" class="owner-list mt-8"></div>
+        </div>
+
         <p id="portal-status" class="form-status" role="status" aria-live="polite"></p>
       </div>
     </section>
@@ -90,66 +107,216 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js?v=1"></script>
+  <script src="js/portal.js?v=3"></script>
   <script>
     const statusEl = document.getElementById('portal-status');
     const lista = document.getElementById('caballos');
     const vacio = document.getElementById('vacio');
+    const panel = document.getElementById('panel-agregar');
+    const form = document.getElementById('form-caballo');
 
-    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let ctx = null;            // { session, perfil, esVet }
+    let caballos = [];
+    let propietarios = [];     // solo para el veterinario
+    let fotos = {};            // ruta → enlace temporal
 
-    async function cargar() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) {
-        window.location.href = 'acceso-propietarios.html';
-        return;
-      }
-
-      const { data: perfil } = await sb
-        .from('profiles')
-        .select('nombre_completo, role')
-        .eq('id', session.user.id)
-        .single();
-
-      const nombre = (perfil && perfil.nombre_completo) || session.user.email;
-      const esVet = perfil && perfil.role === 'veterinario';
-      document.getElementById('saludo').textContent = 'Hola, ' + nombre.split(' ')[0];
-      document.getElementById('subtitulo').textContent = esVet
-        ? 'Vista de veterinario: estos son todos los caballos registrados.'
-        : 'Estos son tus caballos.';
-
-      const { data: caballos, error } = await sb
-        .from('caballos')
-        .select('id, nombre, foto_url, edad, peso_kg, disciplina')
-        .order('nombre');
-
-      if (error) {
-        showStatus(statusEl, 'No pudimos cargar los caballos. Intenta recargar la página.', 'error');
-        return;
-      }
-
-      if (!caballos.length) {
-        vacio.hidden = false;
-        return;
-      }
-
-      lista.innerHTML = caballos.map((c) => `
-        <article class="card horse-card">
-          ${c.foto_url ? `<img class="horse-photo" src="${escapar(c.foto_url)}" alt="Foto de ${escapar(c.nombre)}" />` : ''}
-          <h3>${escapar(c.nombre)}</h3>
-          <dl>
-            ${c.disciplina ? `<dt>Disciplina</dt><dd>${escapar(c.disciplina)}</dd>` : ''}
-            ${c.edad != null ? `<dt>Edad</dt><dd>${escapar(c.edad)} años</dd>` : ''}
-            ${c.peso_kg != null ? `<dt>Peso</dt><dd>${escapar(c.peso_kg)} kg</dd>` : ''}
-          </dl>
-        </article>`).join('');
+    function nombreDe(id) {
+      const p = propietarios.find((x) => x.id === id);
+      return p ? (p.nombre_completo || p.email || 'Sin nombre') : '';
     }
 
-    document.getElementById('logout').addEventListener('click', async () => {
-      await sb.auth.signOut();
-      window.location.href = 'acceso-propietarios.html?salio=1';
+    /* ---------- Caballos ---------- */
+    function pintarCaballos() {
+      const q = (document.getElementById('buscar-caballos').value || '').toLowerCase();
+      const visibles = caballos.filter((c) =>
+        !q || (c.nombre + ' ' + nombreDe(c.owner_id)).toLowerCase().includes(q)
+      );
+      vacio.hidden = caballos.length > 0 || ctx.esVet;
+      lista.innerHTML = visibles.map((c) => horseCard(c, ctx.esVet ? nombreDe(c.owner_id) : '', fotos)).join('');
+      if (ctx.esVet && !caballos.length) {
+        lista.innerHTML = '<p class="empty-state">Todavía no hay caballos registrados.</p>';
+      }
+    }
+
+    async function cargarCaballos() {
+      const { data, error } = await sb
+        .from('caballos')
+        .select('id, owner_id, nombre, raza, sexo, edad, fecha_nacimiento, peso_kg, disciplina, club, ciudad, pais, prepagada, foto_url')
+        .order('nombre');
+      if (error) {
+        showStatus(statusEl, 'No pudimos cargar los caballos. Recarga la página.', 'error');
+        return;
+      }
+      caballos = data;
+      fotos = await urlsFotos(caballos.map((c) => c.foto_url));
+      pintarCaballos();
+    }
+
+    /* ---------- Formulario agregar caballo ---------- */
+    function abrirFormulario() {
+      form.innerHTML = horseFormFields({ conPropietario: ctx.esVet, propietarios: propietarios.filter((p) => p.role !== 'veterinario') }) + `
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Guardar caballo</button>
+          <button type="button" class="btn btn-secondary" id="cancelar">Cancelar</button>
+        </div>
+        <p id="form-status" class="form-status" role="status" aria-live="polite"></p>`;
+      panel.hidden = false;
+      document.getElementById('cancelar').onclick = () => { panel.hidden = true; };
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      form.elements.nombre.focus();
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const st = document.getElementById('form-status');
+      const datos = readHorseForm(form);
+      if (!ctx.esVet) datos.owner_id = ctx.session.user.id;
+      const boton = form.querySelector('button[type="submit"]');
+      boton.disabled = true;
+      showStatus(statusEl, '');
+      showStatus(st, 'Guardando…');
+      const { data: nuevo, error } = await sb.from('caballos').insert(datos).select('id, owner_id').single();
+      if (error) {
+        boton.disabled = false;
+        showStatus(st, dbErrorEs(error), 'error');
+        return;
+      }
+      const archivo = form.elements.foto && form.elements.foto.files[0];
+      if (archivo) {
+        showStatus(st, 'Subiendo la foto…');
+        try {
+          const ruta = await subirFoto(archivo, `${nuevo.owner_id}/caballos/${nuevo.id}.jpg`);
+          await sb.from('caballos').update({ foto_url: ruta }).eq('id', nuevo.id);
+        } catch (err) {
+          showStatus(statusEl, datos.nombre + ' quedó registrado, pero la foto no se pudo subir. Puedes agregarla desde su ficha.', 'error');
+        }
+      }
+      boton.disabled = false;
+      panel.hidden = true;
+      if (!statusEl.classList.contains('error')) showStatus(statusEl, datos.nombre + ' quedó registrado.', 'ok');
+      cargarCaballos();
     });
 
-    cargar();
+    document.getElementById('btn-agregar').onclick = abrirFormulario;
+    document.querySelector('[data-accion="agregar"]').onclick = abrirFormulario;
+    document.getElementById('buscar-caballos').addEventListener('input', pintarCaballos);
+
+    /* ---------- Propietarios (veterinario) ---------- */
+    function pintarPropietarios() {
+      const q = (document.getElementById('buscar-propietarios').value || '').toLowerCase();
+      const cont = document.getElementById('propietarios');
+      const visibles = propietarios.filter((p) =>
+        p.role !== 'veterinario' &&
+        (!q || [p.username, p.nombre_completo, p.email, p.telefono].join(' ').toLowerCase().includes(q))
+      );
+      if (!visibles.length) {
+        cont.innerHTML = '<p class="empty-state">No hay propietarios que coincidan.</p>';
+        return;
+      }
+      cont.innerHTML = visibles.map((p) => {
+        const suyos = caballos.filter((c) => c.owner_id === p.id);
+        return `
+        <div class="card owner-row" data-id="${escapar(p.id)}">
+          <div>
+            <h3>${escapar(p.nombre_completo || 'Sin nombre')}</h3>
+            <p>${escapar(p.email || '')}${p.telefono ? ' · ' + escapar(p.telefono) : ''}</p>
+            <p>${suyos.length ? suyos.map((c) => escapar(c.nombre)).join(', ') : 'Sin caballos'}</p>
+          </div>
+          <div class="portal-actions">
+            <a class="btn btn-secondary btn-small" href="perfil.html?id=${encodeURIComponent(p.id)}">Ver perfil</a>
+            <button class="btn btn-secondary btn-small" type="button" data-editar="${escapar(p.id)}">Editar datos</button>
+          </div>
+          <form class="owner-edit" data-form="${escapar(p.id)}" hidden>
+            <div class="field-row">
+              <div class="field">
+                <label>Nombre completo</label>
+                <input name="nombre_completo" type="text" value="${escapar(p.nombre_completo || '')}" required />
+              </div>
+              <div class="field">
+                <label>Celular</label>
+                <input name="telefono" type="tel" value="${escapar(p.telefono || '')}" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-small">Guardar</button>
+              <button type="button" class="btn btn-secondary btn-small" data-cancelar="${escapar(p.id)}">Cancelar</button>
+            </div>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>`;
+      }).join('');
+    }
+
+    document.getElementById('propietarios').addEventListener('click', (e) => {
+      const editar = e.target.closest('[data-editar]');
+      const cancelar = e.target.closest('[data-cancelar]');
+      if (editar) document.querySelector(`[data-form="${editar.dataset.editar}"]`).hidden = false;
+      if (cancelar) document.querySelector(`[data-form="${cancelar.dataset.cancelar}"]`).hidden = true;
+    });
+
+    document.getElementById('propietarios').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const id = f.dataset.form;
+      const st = f.querySelector('.form-status');
+      showStatus(st, 'Guardando…');
+      const { error } = await sb.from('profiles').update({
+        nombre_completo: f.nombre_completo.value.trim(),
+        telefono: f.telefono.value.trim() || null
+      }).eq('id', id);
+      if (error) {
+        showStatus(st, dbErrorEs(error), 'error');
+        return;
+      }
+      await cargarPropietarios();
+      pintarPropietarios();
+      pintarCaballos();
+    });
+
+    document.getElementById('buscar-propietarios').addEventListener('input', pintarPropietarios);
+
+    async function cargarPropietarios() {
+      const { data } = await sb
+        .from('profiles')
+        .select('id, username, nombre_completo, telefono, email, role')
+        .order('nombre_completo');
+      propietarios = data || [];
+    }
+
+    /* ---------- Pestañas ---------- */
+    document.getElementById('tabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-tab]');
+      if (!tab) return;
+      document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', t === tab));
+      const cual = tab.dataset.tab;
+      document.getElementById('vista-caballos').hidden = cual !== 'caballos';
+      document.getElementById('vista-propietarios').hidden = cual !== 'propietarios';
+      document.getElementById('btn-agregar').hidden = cual !== 'caballos';
+      if (cual === 'propietarios') pintarPropietarios();
+    });
+
+    /* ---------- Inicio ---------- */
+    document.getElementById('logout').onclick = logout;
+
+    (async () => {
+      ctx = await requireSession();
+      if (!ctx) return;
+      const nombre = ctx.perfil.nombre_completo || ctx.session.user.email;
+      document.getElementById('saludo').textContent = 'Hola, ' + nombre.split(' ')[0];
+      document.getElementById('btn-agregar').hidden = false;
+
+      if (ctx.esVet) {
+        document.getElementById('eyebrow').textContent = 'Panel del veterinario';
+        document.getElementById('subtitulo').textContent = 'Todos los caballos y propietarios registrados.';
+        document.getElementById('tabs').hidden = false;
+        document.getElementById('buscar-caballos-wrap').hidden = false;
+        await cargarPropietarios();
+      } else {
+        document.getElementById('subtitulo').textContent = 'Estos son tus caballos.';
+        document.getElementById('btn-perfil').hidden = false;
+      }
+      await cargarCaballos();
+    })();
   </script>
   <script src="nav.js?v=2"></script>
 </body>

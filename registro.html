@@ -7,7 +7,7 @@
   <meta name="description" content="Crea tu cuenta en el Portal de Propietarios de SHO Equine Sports Medicine." />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="images/logo-mark.png" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
 
@@ -58,6 +58,12 @@
               <input id="nombre" name="nombre" type="text" autocomplete="name" required />
             </div>
             <div class="field">
+              <label for="username">Nombre de usuario</label>
+              <input id="username" name="username" type="text" autocomplete="username" minlength="3" maxlength="20"
+                     pattern="[A-Za-z0-9._]{3,20}" placeholder="ej. val.hernandez" required />
+              <p class="field-hint" id="username-hint">De 3 a 20 caracteres: letras sin tildes, números, punto o guion bajo.</p>
+            </div>
+            <div class="field">
               <label for="email">Correo electrónico</label>
               <input id="email" name="email" type="email" autocomplete="email" required />
             </div>
@@ -101,9 +107,29 @@
     const form = document.getElementById('signup-form');
     const statusEl = document.getElementById('signup-status');
 
+    // Avisa mientras escribe si el nombre de usuario está libre
+    let timer;
+    form.username.addEventListener('input', () => {
+      clearTimeout(timer);
+      const hint = document.getElementById('username-hint');
+      const v = form.username.value.trim().toLowerCase();
+      if (!/^[a-z0-9._]{3,20}$/.test(v)) {
+        hint.textContent = 'De 3 a 20 caracteres: letras sin tildes, números, punto o guion bajo.';
+        hint.style.color = '';
+        return;
+      }
+      timer = setTimeout(async () => {
+        const { data, error } = await sb.rpc('username_disponible', { nombre: v });
+        if (error) return;
+        hint.textContent = data ? '✓ "' + v + '" está disponible.' : '✗ "' + v + '" ya está en uso.';
+        hint.style.color = data ? '#2f7a4b' : '#b3412f';
+      }, 400);
+    });
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const nombre = form.nombre.value.trim();
+      const username = form.username.value.trim().toLowerCase();
       const email = form.email.value.trim();
       const telefono = form.telefono.value.trim();
       const password = form.password.value;
@@ -113,15 +139,27 @@
         return;
       }
 
+      if (!/^[a-z0-9._]{3,20}$/.test(username)) {
+        showStatus(statusEl, 'El nombre de usuario solo puede tener letras sin tildes, números, punto o guion bajo (3 a 20).', 'error');
+        return;
+      }
+
       const button = form.querySelector('button[type="submit"]');
       button.disabled = true;
       showStatus(statusEl, 'Creando tu cuenta…');
+
+      const { data: libre, error: errLibre } = await sb.rpc('username_disponible', { nombre: username });
+      if (!errLibre && libre === false) {
+        button.disabled = false;
+        showStatus(statusEl, 'El nombre de usuario "' + username + '" ya está en uso. Prueba con otro.', 'error');
+        return;
+      }
 
       const { data, error } = await sb.auth.signUp({
         email,
         password,
         options: {
-          data: { nombre_completo: nombre, telefono },
+          data: { nombre_completo: nombre, telefono, username },
           emailRedirectTo: pageUrl('acceso-propietarios.html?confirmado=1')
         }
       });
@@ -129,7 +167,8 @@
       button.disabled = false;
 
       if (error) {
-        showStatus(statusEl, authErrorEs(error), 'error');
+        const dup = (error.message || '').toLowerCase().includes('database error');
+        showStatus(statusEl, dup ? 'Ese nombre de usuario acaba de ser tomado. Prueba con otro.' : authErrorEs(error), 'error');
         return;
       }
 

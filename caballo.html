@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ficha del caballo | SHO Equine Sports Medicine</title>
+  <meta name="description" content="Portal de propietarios de SHO Equine Sports Medicine." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="images/logo-mark.png" />
+  <link rel="stylesheet" href="style.css?v=6" />
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <img class="navbar-logo" src="images/logo-mark.png" alt="" />
+        <span class="navbar-title">SHO <span>Equine Sports Medicine</span></span>
+      </a>
+
+      <nav class="navbar-links" aria-label="Navegación principal">
+        <a href="index.html">Inicio</a>
+        <a href="educacion-continuada.html">Educación Continuada</a>
+        <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="sobre-mi.html">Sobre Mí</a>
+        <a href="contacto.html">Contacto</a>
+      </nav>
+
+      <div class="navbar-right">
+        <a href="portal.html" class="btn btn-primary">Mi portal</a>
+        <button class="navbar-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menú">☰</button>
+      </div>
+    </div>
+
+    <nav id="mobile-menu" class="navbar-mobile" aria-label="Navegación principal móvil">
+      <div class="container">
+        <a href="index.html">Inicio</a>
+        <a href="educacion-continuada.html">Educación Continuada</a>
+        <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="sobre-mi.html">Sobre Mí</a>
+        <a href="contacto.html">Contacto</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <div class="container">
+        <a class="back-link" href="portal.html">← Volver al portal</a>
+
+        <div class="portal-head">
+          <div>
+            <p class="eyebrow" style="margin-bottom: 0.25rem;" id="dueno">Ficha del caballo</p>
+            <h2 id="nombre">Cargando…</h2>
+            <p id="ubicacion"></p>
+          </div>
+          <div class="portal-actions">
+            <button id="btn-editar" class="btn btn-secondary" type="button" hidden>Editar datos</button>
+            <button id="btn-eliminar" class="btn btn-danger" type="button" hidden>Eliminar caballo</button>
+          </div>
+        </div>
+
+        <!-- Datos del caballo -->
+        <div class="card portal-panel">
+          <h3>Datos</h3>
+          <img id="ficha-foto" class="ficha-foto" alt="" hidden />
+          <dl id="ficha" class="ficha"></dl>
+        </div>
+
+        <!-- Editar datos -->
+        <div id="panel-editar" class="card portal-panel max-w-form" style="margin-left: 0;" hidden>
+          <h3>Editar datos</h3>
+          <form id="form-caballo"></form>
+        </div>
+
+        <!-- Historia clínica -->
+        <div class="card portal-panel">
+          <div class="portal-head" style="margin-bottom: 1rem;">
+            <h3 style="margin: 0;">Historia clínica</h3>
+            <button id="btn-registro" class="btn btn-primary btn-small" type="button" hidden>+ Nueva entrada</button>
+          </div>
+
+          <form id="form-registro" class="max-w-form" style="margin-left: 0; margin-bottom: 2rem;" hidden>
+            <div class="field-row">
+              <div class="field">
+                <label for="r-tipo">Tipo</label>
+                <select id="r-tipo" name="tipo" required>
+                  <option value="consulta">Consulta</option>
+                  <option value="vacunacion">Vacunación</option>
+                  <option value="procedimiento">Procedimiento</option>
+                  <option value="seguimiento">Seguimiento</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="r-fecha">Fecha</label>
+                <input id="r-fecha" name="fecha" type="date" required />
+              </div>
+            </div>
+            <div class="field">
+              <label for="r-titulo">Título</label>
+              <input id="r-titulo" name="titulo" type="text" placeholder="Ej.: Control de cojera miembro anterior izquierdo" required />
+            </div>
+            <div class="field">
+              <label for="r-desc">Descripción</label>
+              <textarea id="r-desc" name="descripcion" rows="5" placeholder="Hallazgos, diagnóstico, tratamiento, indicaciones…"></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Guardar entrada</button>
+              <button type="button" class="btn btn-secondary" id="cancelar-registro">Cancelar</button>
+            </div>
+            <p id="registro-status" class="form-status" role="status" aria-live="polite"></p>
+          </form>
+
+          <div id="registros"></div>
+        </div>
+
+        <p id="page-status" class="form-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 SHO Equine Sports Medicine. Todos los derechos reservados.</p>
+      <nav class="footer-links" aria-label="Enlaces legales">
+        <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="contacto.html">Contacto</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js?v=1"></script>
+  <script src="js/portal.js?v=3"></script>
+  <script>
+    const id = new URLSearchParams(window.location.search).get('id');
+    const pageStatus = document.getElementById('page-status');
+    const formCaballo = document.getElementById('form-caballo');
+    const formRegistro = document.getElementById('form-registro');
+    const TIPOS = { consulta: 'Consulta', vacunacion: 'Vacunación', procedimiento: 'Procedimiento', seguimiento: 'Seguimiento' };
+
+    let ctx = null;
+    let caballo = null;
+    let propietarios = [];
+
+    function pintarFicha() {
+      document.title = caballo.nombre + ' | SHO Equine Sports Medicine';
+      document.getElementById('nombre').textContent = caballo.nombre;
+      document.getElementById('ubicacion').textContent = [caballo.ciudad, caballo.pais].filter(Boolean).join(', ');
+      if (ctx.esVet) {
+        const p = propietarios.find((x) => x.id === caballo.owner_id);
+        document.getElementById('dueno').textContent = 'Propietario: ' + (p ? (p.nombre_completo || p.email) : '—');
+      }
+      const filas = [
+        ['Prepagada', caballo.prepagada ? 'Sí' : 'No'],
+        ['Raza', caballo.raza],
+        ['Sexo', caballo.sexo],
+        ['Nacimiento', caballo.fecha_nacimiento ? fechaBonita(caballo.fecha_nacimiento) + ' (' + edadTexto(caballo) + ')' : null],
+        ['Edad', !caballo.fecha_nacimiento && caballo.edad != null ? caballo.edad + ' años' : null],
+        ['Peso', caballo.peso_kg != null ? caballo.peso_kg + ' kg' : null],
+        ['Disciplina', caballo.disciplina],
+        ['Club', caballo.club],
+        ['Notas', caballo.notas]
+      ].filter(([, v]) => v != null && v !== '');
+      const fotoEl = document.getElementById('ficha-foto');
+      if (caballo.foto_url) {
+        urlsFotos([caballo.foto_url]).then((m) => {
+          if (m[caballo.foto_url]) { fotoEl.src = m[caballo.foto_url]; fotoEl.alt = 'Foto de ' + caballo.nombre; fotoEl.hidden = false; }
+        });
+      } else {
+        fotoEl.hidden = true;
+      }
+      document.getElementById('ficha').innerHTML = filas.length
+        ? filas.map(([k, v]) => `<dt>${k}</dt><dd>${escapar(v)}</dd>`).join('')
+        : '<dd style="grid-column: 1 / -1; color: rgba(10,10,10,0.55);">Sin datos adicionales todavía.</dd>';
+    }
+
+    async function cargarCaballo() {
+      const { data, error } = await sb.from('caballos').select('*').eq('id', id).maybeSingle();
+      if (error || !data) {
+        document.getElementById('nombre').textContent = 'Caballo no encontrado';
+        showStatus(pageStatus, 'Este caballo no existe o no tienes acceso a él.', 'error');
+        return false;
+      }
+      caballo = data;
+      pintarFicha();
+      return true;
+    }
+
+    /* ---------- Historia clínica ---------- */
+    async function cargarRegistros() {
+      const cont = document.getElementById('registros');
+      const { data, error } = await sb
+        .from('registros_clinicos')
+        .select('*')
+        .eq('caballo_id', id)
+        .order('fecha', { ascending: false });
+      if (error) {
+        cont.innerHTML = '<p class="form-status error">No se pudo cargar la historia clínica.</p>';
+        return;
+      }
+      if (!data.length) {
+        cont.innerHTML = '<p style="color: rgba(10,10,10,0.6);">Aún no hay entradas en la historia clínica.</p>';
+        return;
+      }
+      cont.innerHTML = data.map((r) => `
+        <div class="record">
+          <p class="record-meta">${escapar(TIPOS[r.tipo] || r.tipo)} · ${escapar(fechaBonita(r.fecha))}</p>
+          <h4>${escapar(r.titulo)}</h4>
+          ${r.descripcion ? `<p>${escapar(r.descripcion)}</p>` : ''}
+          ${r.veterinario ? `<p style="font-size: 0.8125rem; color: rgba(10,10,10,0.55);">${escapar(r.veterinario)}</p>` : ''}
+          ${ctx.esVet ? `<button class="btn btn-danger btn-small" style="margin-top: 0.5rem;" type="button" data-borrar="${escapar(r.id)}">Eliminar entrada</button>` : ''}
+        </div>`).join('');
+    }
+
+    document.getElementById('registros').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-borrar]');
+      if (!b) return;
+      if (!confirm('¿Eliminar esta entrada de la historia clínica? No se puede deshacer.')) return;
+      const { error } = await sb.from('registros_clinicos').delete().eq('id', b.dataset.borrar);
+      if (error) {
+        showStatus(pageStatus, dbErrorEs(error), 'error');
+        return;
+      }
+      cargarRegistros();
+    });
+
+    document.getElementById('btn-registro').onclick = () => {
+      formRegistro.hidden = false;
+      formRegistro.fecha.value = new Date().toLocaleDateString('en-CA'); // AAAA-MM-DD local
+      formRegistro.titulo.focus();
+    };
+    document.getElementById('cancelar-registro').onclick = () => { formRegistro.hidden = true; };
+
+    formRegistro.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const st = document.getElementById('registro-status');
+      const boton = formRegistro.querySelector('button[type="submit"]');
+      boton.disabled = true;
+      showStatus(st, 'Guardando…');
+      const { error } = await sb.from('registros_clinicos').insert({
+        caballo_id: id,
+        tipo: formRegistro.tipo.value,
+        fecha: formRegistro.fecha.value,
+        titulo: formRegistro.titulo.value.trim(),
+        descripcion: formRegistro.descripcion.value.trim() || null,
+        veterinario: ctx.perfil.nombre_completo || null
+      });
+      boton.disabled = false;
+      if (error) {
+        showStatus(st, dbErrorEs(error), 'error');
+        return;
+      }
+      formRegistro.reset();
+      formRegistro.hidden = true;
+      showStatus(st, '');
+      cargarRegistros();
+    });
+
+    /* ---------- Editar / eliminar caballo ---------- */
+    document.getElementById('btn-editar').onclick = () => {
+      formCaballo.innerHTML = horseFormFields({ conPropietario: ctx.esVet, propietarios }) + `
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Guardar cambios</button>
+          <button type="button" class="btn btn-secondary" id="cancelar-edicion">Cancelar</button>
+        </div>
+        <p id="editar-status" class="form-status" role="status" aria-live="polite"></p>`;
+      fillHorseForm(formCaballo, caballo);
+      document.getElementById('panel-editar').hidden = false;
+      document.getElementById('cancelar-edicion').onclick = () => { document.getElementById('panel-editar').hidden = true; };
+      document.getElementById('panel-editar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    formCaballo.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const st = document.getElementById('editar-status');
+      const datos = readHorseForm(formCaballo);
+      if (!ctx.esVet) delete datos.owner_id;
+      showStatus(st, 'Guardando…');
+      const archivo = formCaballo.elements.foto && formCaballo.elements.foto.files[0];
+      if (archivo) {
+        showStatus(st, 'Subiendo la foto…');
+        try {
+          const dueño = datos.owner_id || caballo.owner_id;
+          datos.foto_url = await subirFoto(archivo, `${dueño}/caballos/${id}.jpg`);
+        } catch (err) {
+          showStatus(st, dbErrorEs(err), 'error');
+          return;
+        }
+      }
+      // Si el veterinario cambió el propietario, la foto se pasa a la carpeta del nuevo dueño
+      if (!archivo && caballo.foto_url && datos.owner_id && datos.owner_id !== caballo.owner_id) {
+        const nuevaRuta = `${datos.owner_id}/caballos/${id}.jpg`;
+        const { error: errMover } = await sb.storage.from('fotos').move(caballo.foto_url, nuevaRuta);
+        if (!errMover) datos.foto_url = nuevaRuta;
+      }
+      const { error } = await sb.from('caballos').update(datos).eq('id', id);
+      if (error) {
+        showStatus(st, dbErrorEs(error), 'error');
+        return;
+      }
+      document.getElementById('panel-editar').hidden = true;
+      await cargarCaballo();
+      showStatus(pageStatus, 'Cambios guardados.', 'ok');
+    });
+
+    document.getElementById('btn-eliminar').onclick = async () => {
+      if (!confirm('¿Eliminar a ' + caballo.nombre + '? Se borrará también toda su historia clínica. No se puede deshacer.')) return;
+      const { error } = await sb.from('caballos').delete().eq('id', id);
+      if (error) {
+        showStatus(pageStatus, dbErrorEs(error), 'error');
+        return;
+      }
+      if (caballo.foto_url) await sb.storage.from('fotos').remove([caballo.foto_url]);
+      window.location.href = 'portal.html';
+    };
+
+    /* ---------- Inicio ---------- */
+    (async () => {
+      ctx = await requireSession();
+      if (!ctx) return;
+      if (!id) {
+        window.location.href = 'portal.html';
+        return;
+      }
+      if (ctx.esVet) {
+        const { data } = await sb.from('profiles').select('id, nombre_completo, email, role').order('nombre_completo');
+        propietarios = (data || []).filter((p) => p.role !== 'veterinario');
+      }
+      if (!(await cargarCaballo())) return;
+      document.getElementById('btn-editar').hidden = false;
+      if (ctx.esVet) {
+        document.getElementById('btn-eliminar').hidden = false;
+        document.getElementById('btn-registro').hidden = false;
+      }
+      cargarRegistros();
+    })();
+  </script>
+  <script src="nav.js?v=2"></script>
+</body>
+</html>
