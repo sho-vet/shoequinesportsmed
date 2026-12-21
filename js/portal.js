@@ -28,6 +28,42 @@ window.logout = async () => {
   window.location.href = 'acceso-propietarios.html?salio=1';
 };
 
+/* ---------- Países ---------- */
+
+const CODIGOS_PAISES = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+
+/* Países donde más trabaja el Dr. Santiago: salen primero en la lista */
+const PAISES_FRECUENTES = ['CO', 'PE', 'EC', 'US', 'GT', 'PA', 'CR', 'SV', 'HN', 'NI', 'MX', 'AR', 'ES'];
+
+const nombrePais = (() => {
+  let dn = null;
+  try { dn = new Intl.DisplayNames(['es'], { type: 'region' }); } catch (e) { /* navegador viejo */ }
+  return (codigo) => (dn ? dn.of(codigo) : codigo);
+})();
+
+window.PAISES = CODIGOS_PAISES
+  .map((c) => ({ codigo: c, nombre: nombrePais(c) }))
+  .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+/* <option>s para un <select> de país. Guarda el nombre en español. */
+window.opcionesPaises = (seleccionado = '') => {
+  const frecuentes = PAISES_FRECUENTES.map((c) => nombrePais(c));
+  const opt = (n) => `<option value="${escapar(n)}"${n === seleccionado ? ' selected' : ''}>${escapar(n)}</option>`;
+  // Si había un país escrito a mano que no está en la lista, se conserva
+  const todos = PAISES.map((p) => p.nombre);
+  const extra = seleccionado && !todos.includes(seleccionado) ? opt(seleccionado) : '';
+  return `<option value="">Elige un país…</option>${extra}
+    <optgroup label="Frecuentes">${frecuentes.map(opt).join('')}</optgroup>
+    <optgroup label="Todos los países">${todos.map(opt).join('')}</optgroup>`;
+};
+
+/* Pone el valor en un <select> de país, agregándolo si no existía */
+window.ponerPais = (select, valor) => {
+  if (!select) return;
+  select.innerHTML = opcionesPaises(valor || '');
+  select.value = valor || '';
+};
+
 /* ---------- Formulario de caballo (agregar / editar) ---------- */
 
 const DISCIPLINAS = ['Salto', 'Adiestramiento', 'Paso peruano', 'Endurance', 'Polo', 'Carreras', 'Recreación'];
@@ -51,47 +87,47 @@ window.horseFormFields = (opciones = {}) => `
   </div>
   <div class="field-row">
     <div class="field">
-      <label for="h-raza">Raza (opcional)</label>
-      <input id="h-raza" name="raza" type="text" />
+      <label for="h-raza">Raza</label>
+      <input id="h-raza" name="raza" type="text" required />
     </div>
     <div class="field">
-      <label for="h-sexo">Sexo (opcional)</label>
-      <select id="h-sexo" name="sexo">
-        <option value="">—</option>
+      <label for="h-sexo">Sexo</label>
+      <select id="h-sexo" name="sexo" required>
+        <option value="">Elige…</option>
         ${SEXOS.map((s) => `<option>${s}</option>`).join('')}
       </select>
     </div>
   </div>
   <div class="field-row">
     <div class="field">
-      <label for="h-nacimiento">Fecha de nacimiento (opcional)</label>
-      <input id="h-nacimiento" name="fecha_nacimiento" type="date" />
+      <label for="h-nacimiento">Fecha de nacimiento</label>
+      <input id="h-nacimiento" name="fecha_nacimiento" type="date" required />
     </div>
     <div class="field">
-      <label for="h-peso">Peso en kg (opcional)</label>
-      <input id="h-peso" name="peso_kg" type="number" min="0" max="1500" step="0.1" />
+      <label for="h-peso">Peso en kg</label>
+      <input id="h-peso" name="peso_kg" type="number" min="1" max="1500" step="0.1" required />
     </div>
   </div>
   <div class="field">
-    <label for="h-disciplina">Disciplina (opcional)</label>
-    <input id="h-disciplina" name="disciplina" type="text" list="h-disciplinas" placeholder="Escribe o elige una" />
+    <label for="h-disciplina">Disciplina</label>
+    <input id="h-disciplina" name="disciplina" type="text" list="h-disciplinas" placeholder="Escribe o elige una" required />
     <datalist id="h-disciplinas">
       ${DISCIPLINAS.map((d) => `<option value="${d}"></option>`).join('')}
     </datalist>
   </div>
-  <div class="field">
-    <label for="h-club">Club, caballeriza o finca donde está (opcional)</label>
-    <input id="h-club" name="club" type="text" />
-  </div>
   <div class="field-row">
+    <div class="field">
+      <label for="h-pais">País donde está el caballo</label>
+      <select id="h-pais" name="pais" required>${opcionesPaises()}</select>
+    </div>
     <div class="field">
       <label for="h-ciudad">Ciudad donde está el caballo</label>
       <input id="h-ciudad" name="ciudad" type="text" required />
     </div>
-    <div class="field">
-      <label for="h-pais">País donde está el caballo</label>
-      <input id="h-pais" name="pais" type="text" required />
-    </div>
+  </div>
+  <div class="field">
+    <label for="h-club">Club, caballeriza o finca donde está</label>
+    <input id="h-club" name="club" type="text" required />
   </div>
   <div class="field">
     <label for="h-prepagada">¿Tiene prepagada?</label>
@@ -131,6 +167,7 @@ window.fillHorseForm = (form, caballo) => {
     const el = form.elements[campo];
     if (!el) return;
     if (campo === 'prepagada') el.value = caballo.prepagada ? 'true' : 'false';
+    else if (campo === 'pais') ponerPais(el, caballo.pais);
     else el.value = caballo[campo] ?? '';
   });
   if (form.elements.owner_id && caballo.owner_id) form.elements.owner_id.value = caballo.owner_id;
