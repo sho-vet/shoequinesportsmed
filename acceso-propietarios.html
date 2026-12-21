@@ -7,10 +7,8 @@
   <meta name="description" content="Ingresa al Portal de Propietarios para ver el historial clínico de tus caballos." />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="images/logo-mark.png" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
   <style>
-    .auth-links { margin-top: 1rem; text-align: center; font-size: 0.875rem; color: rgba(10,10,10,0.7); }
-    .auth-links a { color: var(--navy); font-weight: 600; }
     .auth-forgot { display: block; margin-top: -0.25rem; margin-bottom: 1rem; text-align: right; font-size: 0.8125rem; color: rgba(10,10,10,0.6); }
     .auth-divider { margin: 1.5rem 0 1rem; border: none; border-top: 1px solid var(--line); }
   </style>
@@ -58,11 +56,7 @@
         </p>
 
         <div class="card">
-          <!--
-            Maqueta visual. En el sitio real este formulario inicia sesión
-            contra Supabase (ver src/components/auth/LoginForm.tsx).
-          -->
-          <form onsubmit="event.preventDefault(); alert('Esto es una maqueta estática — conéctala a tu backend real.');">
+          <form id="login-form">
             <div class="field">
               <label for="email">Correo electrónico</label>
               <input id="email" name="email" type="email" autocomplete="email" required />
@@ -73,6 +67,7 @@
             </div>
             <a href="recuperar-contrasena.html" class="auth-forgot">¿Olvidaste tu contraseña?</a>
             <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
+            <p id="login-status" class="form-status" role="status" aria-live="polite"></p>
           </form>
 
           <hr class="auth-divider" />
@@ -93,6 +88,44 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js?v=1"></script>
+  <script>
+    const form = document.getElementById('login-form');
+    const statusEl = document.getElementById('login-status');
+    const params = new URLSearchParams(window.location.search);
+
+    // Si ya tiene sesión abierta, va directo al portal
+    sb.auth.getSession().then(({ data }) => {
+      if (data.session) window.location.href = 'portal.html';
+    });
+
+    if (params.get('confirmado')) {
+      showStatus(statusEl, 'Tu correo quedó confirmado. Ya puedes iniciar sesión.', 'ok');
+    }
+    if (params.get('salio')) {
+      showStatus(statusEl, 'Cerraste sesión.', 'ok');
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      showStatus(statusEl, 'Ingresando…');
+
+      const { error } = await sb.auth.signInWithPassword({
+        email: form.email.value.trim(),
+        password: form.password.value
+      });
+
+      button.disabled = false;
+      if (error) {
+        showStatus(statusEl, authErrorEs(error), 'error');
+        return;
+      }
+      window.location.href = 'portal.html';
+    });
+  </script>
   <script src="nav.js?v=2"></script>
 </body>
 </html>

@@ -7,13 +7,7 @@
   <meta name="description" content="Crea tu cuenta en el Portal de Propietarios de SHO Equine Sports Medicine." />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="images/logo-mark.png" />
-  <link rel="stylesheet" href="style.css?v=3" />
-  <style>
-    .auth-links { margin-top: 1rem; text-align: center; font-size: 0.875rem; color: rgba(10,10,10,0.7); }
-    .auth-links a { color: var(--navy); font-weight: 600; }
-    .auth-forgot { display: block; margin-top: -0.25rem; margin-bottom: 1rem; text-align: right; font-size: 0.8125rem; color: rgba(10,10,10,0.6); }
-    .auth-divider { margin: 1.5rem 0 1rem; border: none; border-top: 1px solid var(--line); }
-  </style>
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
 
@@ -58,11 +52,7 @@
         </p>
 
         <div class="card">
-          <!--
-            Maqueta visual. En el sitio real este formulario crea el usuario
-            en Supabase (supabase.auth.signUp) con rol "propietario".
-          -->
-          <form onsubmit="event.preventDefault(); alert('Esto es una maqueta estática — conéctala a tu backend real.');">
+          <form id="signup-form">
             <div class="field">
               <label for="nombre">Nombre completo</label>
               <input id="nombre" name="nombre" type="text" autocomplete="name" required />
@@ -86,6 +76,7 @@
               <input id="password2" name="password2" type="password" autocomplete="new-password" minlength="8" required />
             </div>
             <button type="submit" class="btn btn-primary btn-block">Crear cuenta</button>
+            <p id="signup-status" class="form-status" role="status" aria-live="polite"></p>
           </form>
 
           <p class="auth-links">¿Ya tienes cuenta? <a href="acceso-propietarios.html">Inicia sesión</a></p>
@@ -104,6 +95,60 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js?v=1"></script>
+  <script>
+    const form = document.getElementById('signup-form');
+    const statusEl = document.getElementById('signup-status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nombre = form.nombre.value.trim();
+      const email = form.email.value.trim();
+      const telefono = form.telefono.value.trim();
+      const password = form.password.value;
+
+      if (password !== form.password2.value) {
+        showStatus(statusEl, 'Las contraseñas no coinciden.', 'error');
+        return;
+      }
+
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      showStatus(statusEl, 'Creando tu cuenta…');
+
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { nombre_completo: nombre, telefono },
+          emailRedirectTo: pageUrl('acceso-propietarios.html?confirmado=1')
+        }
+      });
+
+      button.disabled = false;
+
+      if (error) {
+        showStatus(statusEl, authErrorEs(error), 'error');
+        return;
+      }
+
+      // Si el correo ya existía, Supabase no da error pero devuelve un usuario sin identidades
+      if (data.user && data.user.identities && data.user.identities.length === 0) {
+        showStatus(statusEl, 'Ya existe una cuenta con ese correo. Intenta iniciar sesión.', 'error');
+        return;
+      }
+
+      if (data.session) {
+        // La confirmación por correo está desactivada: entra directo
+        window.location.href = 'portal.html';
+        return;
+      }
+
+      form.reset();
+      showStatus(statusEl, '¡Listo! Te enviamos un correo a ' + email + '. Ábrelo y confirma tu cuenta para poder entrar (revisa también la carpeta de spam).', 'ok');
+    });
+  </script>
   <script src="nav.js?v=2"></script>
 </body>
 </html>

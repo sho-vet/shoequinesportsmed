@@ -610,68 +610,31 @@ section {
   color: var(--clay);
   margin-bottom: 0.75rem;
 }
+/* ---------- Mensajes de formularios / portal ---------- */
 
-/* ---------- Novedades ---------- */
-
-.news-card {
-  display: flex;
-  flex-direction: column;
+.form-status {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  text-align: center;
+  min-height: 1.25rem;
 }
 
-.news-tag {
-  display: inline-block;
-  align-self: flex-start;
-  margin: 0 0 0.75rem;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 0.25rem 0.625rem;
-  border-radius: 999px;
+.form-status.ok {
+  color: #2f7a4b;
 }
 
-.news-tag-award {
-  background: var(--navy-50);
-  color: var(--navy);
+.form-status.error {
+  color: #b3412f;
 }
 
-.news-tag-media {
-  background: var(--clay-50);
-  color: var(--clay);
-}
-
-.news-tag-social {
-  background: var(--navy);
-  color: var(--white);
-}
-
-.news-date {
-  margin: 0 0 0.5rem;
-  font-size: 0.75rem;
-  color: rgba(10, 10, 10, 0.5);
-}
-
-.news-card h3 {
-  margin: 0;
-  font-size: 1.0625rem;
-  color: var(--navy);
-}
-
-.news-card p:not(.news-tag):not(.news-date) {
-  margin: 0.5rem 0 0;
+.auth-links {
+  margin-top: 1rem;
+  text-align: center;
   font-size: 0.875rem;
   color: rgba(10, 10, 10, 0.7);
-  flex-grow: 1;
 }
 
-.news-link {
-  margin-top: 1rem;
-  font-size: 0.8125rem;
+.auth-links a {
+  color: var(--navy);
   font-weight: 600;
-  color: var(--clay);
-  text-decoration: none;
-}
-
-.news-link:hover {
-  text-decoration: underline;
 }
