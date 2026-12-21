@@ -201,9 +201,10 @@
     }
 
     document.getElementById('btn-editar').onclick = () => {
-      ['nombre_completo', 'telefono', 'pais', 'fecha_nacimiento', 'ocupacion'].forEach((k) => {
+            ['nombre_completo', 'telefono', 'fecha_nacimiento', 'ocupacion'].forEach((k) => {
         form.elements[k].value = perfil[k] ?? '';
       });
+      ponerPais(form.elements.pais, perfil.pais);
       form.elements.foto.value = '';
       document.getElementById('panel-editar').hidden = false;
       document.getElementById('panel-editar').scrollIntoView({ behavior: 'smooth', block: 'start' });
