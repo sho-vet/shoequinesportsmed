@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mi portal | SHO Equine Sports Medicine</title>
+  <meta name="description" content="Portal de propietarios de SHO Equine Sports Medicine." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="images/logo-mark.png" />
+  <link rel="stylesheet" href="style.css?v=4" />
+  <style>
+    .portal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+    .portal-head h2 { margin: 0; color: var(--navy); }
+    .portal-head p { margin: 0.25rem 0 0; color: rgba(10,10,10,0.6); }
+    .horse-card h3 { margin: 0; color: var(--navy); font-size: 1.125rem; }
+    .horse-card dl { margin: 0.75rem 0 0; display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; font-size: 0.875rem; }
+    .horse-card dt { color: rgba(10,10,10,0.55); }
+    .horse-card dd { margin: 0; }
+    .horse-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); margin-bottom: 1rem; background: var(--navy-50); }
+    .empty-state { text-align: center; color: rgba(10,10,10,0.65); }
+    .empty-state .btn { margin-top: 1rem; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <img class="navbar-logo" src="images/logo-mark.png" alt="" />
+        <span class="navbar-title">SHO <span>Equine Sports Medicine</span></span>
+      </a>
+
+      <nav class="navbar-links" aria-label="Navegación principal">
+        <a href="index.html">Inicio</a>
+        <a href="educacion-continuada.html">Educación Continuada</a>
+        <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="sobre-mi.html">Sobre Mí</a>
+        <a href="contacto.html">Contacto</a>
+      </nav>
+
+      <div class="navbar-right">
+        <a href="acceso-propietarios.html" class="btn btn-primary">Iniciar sesión</a>
+        <button class="navbar-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menú">☰</button>
+      </div>
+    </div>
+
+    <nav id="mobile-menu" class="navbar-mobile" aria-label="Navegación principal móvil">
+      <div class="container">
+        <a href="index.html">Inicio</a>
+        <a href="educacion-continuada.html">Educación Continuada</a>
+        <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="sobre-mi.html">Sobre Mí</a>
+        <a href="contacto.html">Contacto</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <div class="container">
+        <div class="portal-head">
+          <div>
+            <p class="eyebrow" style="margin-bottom: 0.25rem;">Portal de propietarios</p>
+            <h2 id="saludo">Hola</h2>
+            <p id="subtitulo">Cargando tu información…</p>
+          </div>
+          <button id="logout" class="btn btn-secondary" type="button">Cerrar sesión</button>
+        </div>
+
+        <div id="caballos" class="grid grid-sm-2 grid-lg-3 mt-8"></div>
+        <div id="vacio" class="card empty-state mt-8" hidden>
+          <p><strong>Todavía no tienes caballos vinculados a tu cuenta.</strong></p>
+          <p>Cuando el Dr. Santiago registre a tus caballos, aparecerán aquí con su historia clínica.</p>
+          <a class="btn btn-primary" href="contacto.html">Escribirle al Dr. Santiago</a>
+        </div>
+        <p id="portal-status" class="form-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 SHO Equine Sports Medicine. Todos los derechos reservados.</p>
+      <nav class="footer-links" aria-label="Enlaces legales">
+        <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="contacto.html">Contacto</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js?v=1"></script>
+  <script>
+    const statusEl = document.getElementById('portal-status');
+    const lista = document.getElementById('caballos');
+    const vacio = document.getElementById('vacio');
+
+    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    async function cargar() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        window.location.href = 'acceso-propietarios.html';
+        return;
+      }
+
+      const { data: perfil } = await sb
+        .from('profiles')
+        .select('nombre_completo, role')
+        .eq('id', session.user.id)
+        .single();
+
+      const nombre = (perfil && perfil.nombre_completo) || session.user.email;
+      const esVet = perfil && perfil.role === 'veterinario';
+      document.getElementById('saludo').textContent = 'Hola, ' + nombre.split(' ')[0];
+      document.getElementById('subtitulo').textContent = esVet
+        ? 'Vista de veterinario: estos son todos los caballos registrados.'
+        : 'Estos son tus caballos.';
+
+      const { data: caballos, error } = await sb
+        .from('caballos')
+        .select('id, nombre, foto_url, edad, peso_kg, disciplina')
+        .order('nombre');
+
+      if (error) {
+        showStatus(statusEl, 'No pudimos cargar los caballos. Intenta recargar la página.', 'error');
+        return;
+      }
+
+      if (!caballos.length) {
+        vacio.hidden = false;
+        return;
+      }
+
+      lista.innerHTML = caballos.map((c) => `
+        <article class="card horse-card">
+          ${c.foto_url ? `<img class="horse-photo" src="${escapar(c.foto_url)}" alt="Foto de ${escapar(c.nombre)}" />` : ''}
+          <h3>${escapar(c.nombre)}</h3>
+          <dl>
+            ${c.disciplina ? `<dt>Disciplina</dt><dd>${escapar(c.disciplina)}</dd>` : ''}
+            ${c.edad != null ? `<dt>Edad</dt><dd>${escapar(c.edad)} años</dd>` : ''}
+            ${c.peso_kg != null ? `<dt>Peso</dt><dd>${escapar(c.peso_kg)} kg</dd>` : ''}
+          </dl>
+        </article>`).join('');
+    }
+
+    document.getElementById('logout').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      window.location.href = 'acceso-propietarios.html?salio=1';
+    });
+
+    cargar();
+  </script>
+  <script src="nav.js?v=2"></script>
+</body>
+</html>

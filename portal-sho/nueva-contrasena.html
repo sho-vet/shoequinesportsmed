@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nueva contraseña | SHO Equine Sports Medicine</title>
+  <meta name="description" content="Crea una contraseña nueva para el Portal de Propietarios." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="images/logo-mark.png" />
+  <link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <img class="navbar-logo" src="images/logo-mark.png" alt="" />
+        <span class="navbar-title">SHO <span>Equine Sports Medicine</span></span>
+      </a>
+
+      <nav class="navbar-links" aria-label="Navegación principal">
+        <a href="index.html">Inicio</a>
+        <a href="educacion-continuada.html">Educación Continuada</a>
+        <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="sobre-mi.html">Sobre Mí</a>
+        <a href="contacto.html">Contacto</a>
+      </nav>
+
+      <div class="navbar-right">
+        <a href="acceso-propietarios.html" class="btn btn-primary">Iniciar sesión</a>
+        <button class="navbar-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menú">☰</button>
+      </div>
+    </div>
+
+    <nav id="mobile-menu" class="navbar-mobile" aria-label="Navegación principal móvil">
+      <div class="container">
+        <a href="index.html">Inicio</a>
+        <a href="educacion-continuada.html">Educación Continuada</a>
+        <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="sobre-mi.html">Sobre Mí</a>
+        <a href="contacto.html">Contacto</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section style="min-height: 65vh; display: flex; align-items: center;">
+      <div class="container max-w-form">
+        <h2 class="text-center" style="color: var(--navy); margin-bottom: 0.25rem;">Crea tu contraseña nueva</h2>
+        <p class="text-center" style="color: rgba(10,10,10,0.6); margin-bottom: 2rem;">
+          Elige una contraseña que no uses en otros sitios.
+        </p>
+        <div class="card">
+          <form id="new-pass-form">
+            <div class="field">
+              <label for="password">Contraseña nueva</label>
+              <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+              <p class="field-hint">Mínimo 8 caracteres.</p>
+            </div>
+            <div class="field">
+              <label for="password2">Confírmala</label>
+              <input id="password2" name="password2" type="password" autocomplete="new-password" minlength="8" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Guardar contraseña</button>
+            <p id="new-pass-status" class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 SHO Equine Sports Medicine. Todos los derechos reservados.</p>
+      <nav class="footer-links" aria-label="Enlaces legales">
+        <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="contacto.html">Contacto</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js?v=1"></script>
+  <script>
+    const form = document.getElementById('new-pass-form');
+    const statusEl = document.getElementById('new-pass-status');
+    let ready = false;
+
+    // El enlace del correo abre esta página con una sesión temporal de recuperación
+    sb.auth.onAuthStateChange((event, session) => {
+      if (session) ready = true;
+    });
+    sb.auth.getSession().then(({ data }) => {
+      if (data.session) ready = true;
+      setTimeout(() => {
+        if (!ready) {
+          showStatus(statusEl, 'Este enlace no es válido o ya venció. Pide uno nuevo desde "¿Olvidaste tu contraseña?".', 'error');
+        }
+      }, 1500);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (form.password.value !== form.password2.value) {
+        showStatus(statusEl, 'Las contraseñas no coinciden.', 'error');
+        return;
+      }
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      showStatus(statusEl, 'Guardando…');
+
+      const { error } = await sb.auth.updateUser({ password: form.password.value });
+      button.disabled = false;
+      if (error) {
+        showStatus(statusEl, authErrorEs(error), 'error');
+        return;
+      }
+      showStatus(statusEl, 'Contraseña actualizada. Te llevamos a tu portal…', 'ok');
+      setTimeout(() => { window.location.href = 'portal.html'; }, 1500);
+    });
+  </script>
+  <script src="nav.js?v=2"></script>
+</body>
+</html>
