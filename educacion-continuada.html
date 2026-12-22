@@ -4,9 +4,54 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Educación Continuada | SHO Equine Sports Medicine</title>
-  <meta name="description" content="Artículos especializados, videos educativos y casos clínicos reales sobre medicina deportiva equina." />
+  <meta name="description" content="Próximamente: artículos, videos y casos clínicos sobre medicina deportiva equina." />
   <link rel="icon" href="images/logo-mark.png" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=7" />
+  <style>
+    /* Versión "próximamente": mismas tarjetas, sin enlaces todavía */
+    .coming-badge {
+      display: inline-block;
+      margin-top: 1.25rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      background: var(--clay-50);
+      color: var(--clay);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .article-card.soon {
+      cursor: default;
+    }
+    .article-card.soon:hover {
+      box-shadow: var(--shadow);
+    }
+    .article-card.soon .thumb {
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .article-card.soon .thumb span {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      opacity: 0.7;
+    }
+    .soon-cta {
+      margin-top: 2.5rem;
+      text-align: center;
+      color: rgba(10, 10, 10, 0.7);
+      font-size: 0.9375rem;
+    }
+    .soon-cta a {
+      color: var(--navy);
+      font-weight: 600;
+    }
+  </style>
 </head>
 <body>
 
@@ -20,13 +65,13 @@
       <nav class="navbar-links" aria-label="Navegación principal">
         <a href="index.html">Inicio</a>
         <a href="educacion-continuada.html" class="active">Educación Continuada</a>
-        <a href="empresas-colaboradoras.html">Empresas Colaboradoras</a>
         <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="sobre-mi.html">Sobre Mí</a>
         <a href="contacto.html">Contacto</a>
       </nav>
 
       <div class="navbar-right">
-        <a href="acceso-propietarios.html" class="btn btn-primary">Acceso Propietarios</a>
+        <a href="acceso-propietarios.html" class="btn btn-primary">Iniciar sesión</a>
         <button class="navbar-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menú">☰</button>
       </div>
     </div>
@@ -35,8 +80,8 @@
       <div class="container">
         <a href="index.html">Inicio</a>
         <a href="educacion-continuada.html">Educación Continuada</a>
-        <a href="empresas-colaboradoras.html">Empresas Colaboradoras</a>
         <a href="agendar-consulta.html">Agendar Consulta</a>
+        <a href="sobre-mi.html">Sobre Mí</a>
         <a href="contacto.html">Contacto</a>
       </div>
     </nav>
@@ -49,40 +94,43 @@
           <p class="eyebrow">Educación Continuada</p>
           <h2>Conocimiento clínico al servicio del deporte ecuestre</h2>
           <p>Artículos, videos y casos clínicos reales, pensados para propietarios, jinetes y veterinarios.</p>
+          <span class="coming-badge">Próximamente</span>
         </div>
 
+        <!-- Cuando haya contenido real, cada tarjeta pasa a ser un <a class="article-card" href="...">
+             con su título y resumen, y se quita la clase "soon". -->
         <div class="grid grid-sm-2 grid-lg-3 mt-8">
-          <a class="article-card" href="#">
-            <div class="thumb">Prevención de lesiones tendinosas</div>
+          <div class="article-card soon">
+            <div class="thumb">Artículos<span>Próximamente</span></div>
             <div class="body">
               <p class="article-format">Artículo</p>
-              <h3>Prevención de lesiones tendinosas en caballos de salto</h3>
-              <p>Factores de riesgo y protocolos de calentamiento que reducen la incidencia de tendinopatías.</p>
+              <h3>Lecturas para cuidar al caballo atleta</h3>
+              <p>Prevención, diagnóstico y manejo de lesiones, explicados con claridad.</p>
             </div>
-          </a>
+          </div>
 
-          <a class="article-card" href="#">
-            <div class="thumb">Lectura de radiografías articulares</div>
+          <div class="article-card soon">
+            <div class="thumb">Videos<span>Próximamente</span></div>
             <div class="body">
               <p class="article-format">Video</p>
-              <h3>Cómo leer una radiografía articular: guía para propietarios</h3>
-              <p>Una introducción visual a los hallazgos radiográficos más comunes en articulaciones de carga.</p>
+              <h3>Exámenes y diagnóstico, paso a paso</h3>
+              <p>Explicaciones visuales sobre imágenes diagnósticas, evaluaciones y rehabilitación.</p>
             </div>
-          </a>
+          </div>
 
-          <a class="article-card" href="#">
-            <div class="thumb">Caso clínico: claudicación intermitente</div>
+          <div class="article-card soon">
+            <div class="thumb">Casos clínicos<span>Próximamente</span></div>
             <div class="body">
               <p class="article-format">Caso clínico</p>
-              <h3>Caso clínico: claudicación intermitente en un caballo de polo</h3>
-              <p>Diagnóstico diferencial y plan de rehabilitación en un caso real de claudicación de esfuerzo.</p>
+              <h3>Casos reales, de principio a fin</h3>
+              <p>Del primer síntoma al regreso a la competencia: diagnóstico, tratamiento y seguimiento.</p>
             </div>
-          </a>
+          </div>
         </div>
 
-        <p class="form-note text-center mt-8">
-          Contenido de ejemplo — reemplaza las tarjetas de arriba con tus artículos, videos y casos reales
-          (cambia el texto del <code>.thumb</code>, el formato, el título y el resumen de cada tarjeta).
+        <p class="soon-cta">
+          Mientras tanto, si tienes una duda sobre tu caballo, <a href="contacto.html">escríbeme</a>
+          o <a href="agendar-consulta.html">agenda una consulta</a>.
         </p>
       </div>
     </section>
@@ -92,7 +140,6 @@
     <div class="container">
       <p>&copy; 2026 SHO Equine Sports Medicine. Todos los derechos reservados.</p>
       <nav class="footer-links" aria-label="Enlaces legales">
-        <a href="empresas-colaboradoras.html">Empresas Colaboradoras</a>
         <a href="agendar-consulta.html">Agendar Consulta</a>
         <a href="contacto.html">Contacto</a>
       </nav>
