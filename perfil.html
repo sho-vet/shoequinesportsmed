@@ -142,9 +142,11 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js?v=1"></script>
-  <script src="js/portal.js?v=4"></script>
+  <script src="js/portal.js?v=5"></script>
   <script>
-    const pedido = new URLSearchParams(window.location.search).get('id');
+    const params = new URLSearchParams(window.location.search);
+    const pedidoUser = params.get('u');
+    const pedido = params.get('id');
     const pageStatus = document.getElementById('page-status');
     const form = document.getElementById('form-perfil');
     let ctx = null;
@@ -189,7 +191,7 @@
     async function cargarCaballos() {
       const { data } = await sb
         .from('caballos')
-        .select('id, owner_id, nombre, raza, edad, fecha_nacimiento, disciplina, club, ciudad, pais, prepagada, foto_url')
+        .select('id, slug, owner_id, nombre, raza, edad, fecha_nacimiento, disciplina, club, ciudad, pais, prepagada, foto_url')
         .eq('owner_id', perfil.id)
         .order('nombre');
       const lista = data || [];
@@ -201,7 +203,7 @@
     }
 
     document.getElementById('btn-editar').onclick = () => {
-            ['nombre_completo', 'telefono', 'fecha_nacimiento', 'ocupacion'].forEach((k) => {
+      ['nombre_completo', 'telefono', 'fecha_nacimiento', 'ocupacion'].forEach((k) => {
         form.elements[k].value = perfil[k] ?? '';
       });
       ponerPais(form.elements.pais, perfil.pais);
@@ -253,7 +255,8 @@
       ctx = await requireSession();
       if (!ctx) return;
 
-      if (pedido && pedido !== ctx.session.user.id) {
+      const esOtro = (pedidoUser && pedidoUser !== ctx.perfil.username) || (pedido && pedido !== ctx.session.user.id);
+      if (esOtro) {
         if (!ctx.esVet) {
           window.location.href = 'perfil.html';
           return;
@@ -261,7 +264,7 @@
         const { data } = await sb
           .from('profiles')
           .select('id, username, nombre_completo, telefono, email, role, pais, fecha_nacimiento, ocupacion, foto_path')
-          .eq('id', pedido)
+          .eq(pedidoUser ? 'username' : 'id', pedidoUser ? pedidoUser.toLowerCase() : pedido)
           .maybeSingle();
         if (!data) {
           document.getElementById('p-nombre').textContent = 'Perfil no encontrado';
