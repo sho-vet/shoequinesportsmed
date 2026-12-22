@@ -1,323 +1,96 @@
-<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Mi portal | SHO Equine Sports Medicine</title>
-  <meta name="description" content="Portal de propietarios de SHO Equine Sports Medicine." />
-  <meta name="robots" content="noindex, nofollow" />
-  <link rel="icon" href="images/logo-mark.png" />
-  <link rel="stylesheet" href="style.css?v=6" />
-</head>
-<body>
+-- ============================================================================
+-- SHO Equine Sports Medicine — direcciones legibles para los caballos (v3)
+-- Córrelo UNA vez en Supabase (SQL Editor → New query → Run), después de
+-- permisos-v2.sql. No borra datos.
+--
+-- Cada caballo recibe un "nombre de dirección" (slug) que se usa en la web:
+--   caballo.html?c=relampago
+-- Si el nombre ya existe, se le agrega algo para distinguirlo, en este orden:
+--   1. apellidos del dueño      → relampago-hernandez-otero
+--   2. país donde está          → relampago-peru
+--   3. día y mes de nacimiento  → relampago-1003
+--   4. un número                → relampago-2
+-- El slug se genera solo y cambia si se cambia el nombre del caballo.
+-- ============================================================================
 
-  <header class="navbar">
-    <div class="container">
-      <a class="navbar-brand" href="index.html">
-        <img class="navbar-logo" src="images/logo-mark.png" alt="" />
-        <span class="navbar-title">SHO <span>Equine Sports Medicine</span></span>
-      </a>
+alter table caballos add column if not exists slug text;
 
-      <nav class="navbar-links" aria-label="Navegación principal">
-        <a href="index.html">Inicio</a>
-        <a href="educacion-continuada.html">Educación Continuada</a>
-        <a href="agendar-consulta.html">Agendar Consulta</a>
-        <a href="sobre-mi.html">Sobre Mí</a>
-        <a href="contacto.html">Contacto</a>
-      </nav>
+-- Convierte un texto en algo apto para una dirección: "Relámpago Ñandú" → "relampago-nandu"
+create or replace function public.a_slug(texto text)
+returns text as $$
+  select trim(both '-' from regexp_replace(
+    translate(lower(coalesce(texto, '')),
+      'áàäâãéèëêíìïîóòöôõúùüûñç',
+      'aaaaaeeeeiiiiooooouuuunc'),
+    '[^a-z0-9]+', '-', 'g'));
+$$ language sql immutable;
 
-      <div class="navbar-right">
-        <a href="portal.html" class="btn btn-primary">Mi portal</a>
-        <button class="navbar-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menú">☰</button>
-      </div>
-    </div>
+create or replace function public.generar_slug_caballo()
+returns trigger as $$
+declare
+  base text;
+  apellidos text;
+  candidato text;
+  n int := 2;
+  libre boolean;
+begin
+  -- Solo se (re)genera al crear, al cambiar el nombre o si no tiene
+  if tg_op = 'UPDATE' and new.nombre is not distinct from old.nombre and new.slug is not null then
+    return new;
+  end if;
 
-    <nav id="mobile-menu" class="navbar-mobile" aria-label="Navegación principal móvil">
-      <div class="container">
-        <a href="index.html">Inicio</a>
-        <a href="educacion-continuada.html">Educación Continuada</a>
-        <a href="agendar-consulta.html">Agendar Consulta</a>
-        <a href="sobre-mi.html">Sobre Mí</a>
-        <a href="contacto.html">Contacto</a>
-      </div>
-    </nav>
-  </header>
+  base := public.a_slug(new.nombre);
+  if base = '' then base := 'caballo'; end if;
 
-  <main>
-    <section>
-      <div class="container">
-        <div class="portal-head">
-          <div>
-            <p class="eyebrow" id="eyebrow" style="margin-bottom: 0.25rem;">Portal de propietarios</p>
-            <h2 id="saludo">Hola</h2>
-            <p id="subtitulo">Cargando tu información…</p>
-          </div>
-          <div class="portal-actions">
-            <button id="btn-agregar" class="btn btn-primary" type="button" hidden>+ Agregar caballo</button>
-            <a id="btn-perfil" class="btn btn-secondary" href="perfil.html" hidden>Mi perfil</a>
-            <button id="logout" class="btn btn-secondary" type="button">Cerrar sesión</button>
-          </div>
-        </div>
+  -- Apellidos del dueño = todo lo que va después del primer nombre
+  select public.a_slug(regexp_replace(coalesce(p.nombre_completo, ''), '^\S+\s*', ''))
+    into apellidos
+    from public.profiles p
+    where p.id = new.owner_id;
 
-        <!-- Formulario para agregar caballo (oculto hasta que se pide) -->
-        <div id="panel-agregar" class="card portal-panel max-w-form" style="margin-left: 0;" hidden>
-          <h3>Agregar caballo</h3>
-          <form id="form-caballo"></form>
-        </div>
+  foreach candidato in array array[
+    base,
+    base || '-' || nullif(apellidos, ''),
+    base || '-' || nullif(public.a_slug(new.pais), ''),
+    base || '-' || to_char(new.fecha_nacimiento, 'DDMM')
+  ]
+  loop
+    continue when candidato is null;
+    select not exists (
+      select 1 from public.caballos c where c.slug = candidato and c.id <> new.id
+    ) into libre;
+    if libre then
+      new.slug := candidato;
+      return new;
+    end if;
+  end loop;
 
-        <!-- Pestañas: solo las ve el veterinario -->
-        <div id="tabs" class="tabs" role="tablist" hidden>
-          <button class="tab" role="tab" aria-selected="true" data-tab="caballos">Caballos</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="propietarios">Propietarios</button>
-        </div>
+  -- Último recurso: número
+  loop
+    candidato := base || '-' || n;
+    select not exists (
+      select 1 from public.caballos c where c.slug = candidato and c.id <> new.id
+    ) into libre;
+    exit when libre;
+    n := n + 1;
+  end loop;
+  new.slug := candidato;
+  return new;
+end;
+$$ language plpgsql security definer set search_path = public;
 
-        <!-- Caballos -->
-        <div id="vista-caballos">
-          <div id="buscar-caballos-wrap" class="mt-8" hidden>
-            <input id="buscar-caballos" class="search" type="search" placeholder="Buscar caballo o propietario…" />
-          </div>
-          <div id="caballos" class="grid grid-sm-2 grid-lg-3 mt-8"></div>
-          <div id="vacio" class="card empty-state mt-8" hidden>
-            <p><strong>Todavía no tienes caballos registrados.</strong></p>
-            <p>Agrégalos para que el Dr. Santiago pueda llevar su historia clínica.</p>
-            <button class="btn btn-primary" type="button" data-accion="agregar">+ Agregar mi primer caballo</button>
-          </div>
-        </div>
+drop trigger if exists caballos_slug on caballos;
+create trigger caballos_slug
+  before insert or update on caballos
+  for each row execute procedure public.generar_slug_caballo();
 
-        <!-- Propietarios (solo veterinario) -->
-        <div id="vista-propietarios" class="mt-8" hidden>
-          <input id="buscar-propietarios" class="search" type="search" placeholder="Buscar por nombre, usuario, correo o celular…" />
-          <div id="propietarios" class="owner-list mt-8"></div>
-        </div>
+-- Les pone slug a los caballos que ya existan (uno por uno, para no repetir)
+do $$
+declare r record;
+begin
+  for r in select id from caballos where slug is null order by created_at loop
+    update caballos set slug = null where id = r.id;
+  end loop;
+end $$;
 
-        <p id="portal-status" class="form-status" role="status" aria-live="polite"></p>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container">
-      <p>&copy; 2026 SHO Equine Sports Medicine. Todos los derechos reservados.</p>
-      <nav class="footer-links" aria-label="Enlaces legales">
-        <a href="agendar-consulta.html">Agendar Consulta</a>
-        <a href="contacto.html">Contacto</a>
-      </nav>
-    </div>
-  </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase.js?v=1"></script>
-  <script src="js/portal.js?v=4"></script>
-  <script>
-    const statusEl = document.getElementById('portal-status');
-    const lista = document.getElementById('caballos');
-    const vacio = document.getElementById('vacio');
-    const panel = document.getElementById('panel-agregar');
-    const form = document.getElementById('form-caballo');
-
-    let ctx = null;            // { session, perfil, esVet }
-    let caballos = [];
-    let propietarios = [];     // solo para el veterinario
-    let fotos = {};            // ruta → enlace temporal
-
-    function nombreDe(id) {
-      const p = propietarios.find((x) => x.id === id);
-      return p ? (p.nombre_completo || p.email || 'Sin nombre') : '';
-    }
-
-    /* ---------- Caballos ---------- */
-    function pintarCaballos() {
-      const q = (document.getElementById('buscar-caballos').value || '').toLowerCase();
-      const visibles = caballos.filter((c) =>
-        !q || (c.nombre + ' ' + nombreDe(c.owner_id)).toLowerCase().includes(q)
-      );
-      vacio.hidden = caballos.length > 0 || ctx.esVet;
-      lista.innerHTML = visibles.map((c) => horseCard(c, ctx.esVet ? nombreDe(c.owner_id) : '', fotos)).join('');
-      if (ctx.esVet && !caballos.length) {
-        lista.innerHTML = '<p class="empty-state">Todavía no hay caballos registrados.</p>';
-      }
-    }
-
-    async function cargarCaballos() {
-      const { data, error } = await sb
-        .from('caballos')
-        .select('id, owner_id, nombre, raza, sexo, edad, fecha_nacimiento, peso_kg, disciplina, club, ciudad, pais, prepagada, foto_url')
-        .order('nombre');
-      if (error) {
-        showStatus(statusEl, 'No pudimos cargar los caballos. Recarga la página.', 'error');
-        return;
-      }
-      caballos = data;
-      fotos = await urlsFotos(caballos.map((c) => c.foto_url));
-      pintarCaballos();
-    }
-
-    /* ---------- Formulario agregar caballo ---------- */
-    function abrirFormulario() {
-      form.innerHTML = horseFormFields({ conPropietario: ctx.esVet, propietarios: propietarios.filter((p) => p.role !== 'veterinario') }) + `
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Guardar caballo</button>
-          <button type="button" class="btn btn-secondary" id="cancelar">Cancelar</button>
-        </div>
-        <p id="form-status" class="form-status" role="status" aria-live="polite"></p>`;
-      panel.hidden = false;
-      document.getElementById('cancelar').onclick = () => { panel.hidden = true; };
-      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      form.elements.nombre.focus();
-    }
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const st = document.getElementById('form-status');
-      const datos = readHorseForm(form);
-      if (!ctx.esVet) datos.owner_id = ctx.session.user.id;
-      const boton = form.querySelector('button[type="submit"]');
-      boton.disabled = true;
-      showStatus(statusEl, '');
-      showStatus(st, 'Guardando…');
-      const { data: nuevo, error } = await sb.from('caballos').insert(datos).select('id, owner_id').single();
-      if (error) {
-        boton.disabled = false;
-        showStatus(st, dbErrorEs(error), 'error');
-        return;
-      }
-      const archivo = form.elements.foto && form.elements.foto.files[0];
-      if (archivo) {
-        showStatus(st, 'Subiendo la foto…');
-        try {
-          const ruta = await subirFoto(archivo, `${nuevo.owner_id}/caballos/${nuevo.id}.jpg`);
-          await sb.from('caballos').update({ foto_url: ruta }).eq('id', nuevo.id);
-        } catch (err) {
-          showStatus(statusEl, datos.nombre + ' quedó registrado, pero la foto no se pudo subir. Puedes agregarla desde su ficha.', 'error');
-        }
-      }
-      boton.disabled = false;
-      panel.hidden = true;
-      if (!statusEl.classList.contains('error')) showStatus(statusEl, datos.nombre + ' quedó registrado.', 'ok');
-      cargarCaballos();
-    });
-
-    document.getElementById('btn-agregar').onclick = abrirFormulario;
-    document.querySelector('[data-accion="agregar"]').onclick = abrirFormulario;
-    document.getElementById('buscar-caballos').addEventListener('input', pintarCaballos);
-
-    /* ---------- Propietarios (veterinario) ---------- */
-    function pintarPropietarios() {
-      const q = (document.getElementById('buscar-propietarios').value || '').toLowerCase();
-      const cont = document.getElementById('propietarios');
-      const visibles = propietarios.filter((p) =>
-        p.role !== 'veterinario' &&
-        (!q || [p.username, p.nombre_completo, p.email, p.telefono].join(' ').toLowerCase().includes(q))
-      );
-      if (!visibles.length) {
-        cont.innerHTML = '<p class="empty-state">No hay propietarios que coincidan.</p>';
-        return;
-      }
-      cont.innerHTML = visibles.map((p) => {
-        const suyos = caballos.filter((c) => c.owner_id === p.id);
-        return `
-        <div class="card owner-row" data-id="${escapar(p.id)}">
-          <div>
-            <h3>${escapar(p.nombre_completo || 'Sin nombre')}</h3>
-            <p>${escapar(p.email || '')}${p.telefono ? ' · ' + escapar(p.telefono) : ''}</p>
-            <p>${suyos.length ? suyos.map((c) => escapar(c.nombre)).join(', ') : 'Sin caballos'}</p>
-          </div>
-          <div class="portal-actions">
-            <a class="btn btn-secondary btn-small" href="perfil.html?id=${encodeURIComponent(p.id)}">Ver perfil</a>
-            <button class="btn btn-secondary btn-small" type="button" data-editar="${escapar(p.id)}">Editar datos</button>
-          </div>
-          <form class="owner-edit" data-form="${escapar(p.id)}" hidden>
-            <div class="field-row">
-              <div class="field">
-                <label>Nombre completo</label>
-                <input name="nombre_completo" type="text" value="${escapar(p.nombre_completo || '')}" required />
-              </div>
-              <div class="field">
-                <label>Celular</label>
-                <input name="telefono" type="tel" value="${escapar(p.telefono || '')}" />
-              </div>
-            </div>
-            <div class="form-actions">
-              <button type="submit" class="btn btn-primary btn-small">Guardar</button>
-              <button type="button" class="btn btn-secondary btn-small" data-cancelar="${escapar(p.id)}">Cancelar</button>
-            </div>
-            <p class="form-status" role="status" aria-live="polite"></p>
-          </form>
-        </div>`;
-      }).join('');
-    }
-
-    document.getElementById('propietarios').addEventListener('click', (e) => {
-      const editar = e.target.closest('[data-editar]');
-      const cancelar = e.target.closest('[data-cancelar]');
-      if (editar) document.querySelector(`[data-form="${editar.dataset.editar}"]`).hidden = false;
-      if (cancelar) document.querySelector(`[data-form="${cancelar.dataset.cancelar}"]`).hidden = true;
-    });
-
-    document.getElementById('propietarios').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const f = e.target;
-      const id = f.dataset.form;
-      const st = f.querySelector('.form-status');
-      showStatus(st, 'Guardando…');
-      const { error } = await sb.from('profiles').update({
-        nombre_completo: f.nombre_completo.value.trim(),
-        telefono: f.telefono.value.trim() || null
-      }).eq('id', id);
-      if (error) {
-        showStatus(st, dbErrorEs(error), 'error');
-        return;
-      }
-      await cargarPropietarios();
-      pintarPropietarios();
-      pintarCaballos();
-    });
-
-    document.getElementById('buscar-propietarios').addEventListener('input', pintarPropietarios);
-
-    async function cargarPropietarios() {
-      const { data } = await sb
-        .from('profiles')
-        .select('id, username, nombre_completo, telefono, email, role')
-        .order('nombre_completo');
-      propietarios = data || [];
-    }
-
-    /* ---------- Pestañas ---------- */
-    document.getElementById('tabs').addEventListener('click', (e) => {
-      const tab = e.target.closest('[data-tab]');
-      if (!tab) return;
-      document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', t === tab));
-      const cual = tab.dataset.tab;
-      document.getElementById('vista-caballos').hidden = cual !== 'caballos';
-      document.getElementById('vista-propietarios').hidden = cual !== 'propietarios';
-      document.getElementById('btn-agregar').hidden = cual !== 'caballos';
-      if (cual === 'propietarios') pintarPropietarios();
-    });
-
-    /* ---------- Inicio ---------- */
-    document.getElementById('logout').onclick = logout;
-
-    (async () => {
-      ctx = await requireSession();
-      if (!ctx) return;
-      const nombre = ctx.perfil.nombre_completo || ctx.session.user.email;
-      document.getElementById('saludo').textContent = 'Hola, ' + nombre.split(' ')[0];
-      document.getElementById('btn-agregar').hidden = false;
-
-      if (ctx.esVet) {
-        document.getElementById('eyebrow').textContent = 'Panel del veterinario';
-        document.getElementById('subtitulo').textContent = 'Todos los caballos y propietarios registrados.';
-        document.getElementById('tabs').hidden = false;
-        document.getElementById('buscar-caballos-wrap').hidden = false;
-        await cargarPropietarios();
-      } else {
-        document.getElementById('subtitulo').textContent = 'Estos son tus caballos.';
-        document.getElementById('btn-perfil').hidden = false;
-      }
-      await cargarCaballos();
-    })();
-  </script>
-  <script src="nav.js?v=2"></script>
-</body>
-</html>
+create unique index if not exists caballos_slug_unico on caballos (slug);
