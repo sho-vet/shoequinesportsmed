@@ -173,12 +173,18 @@ window.fillHorseForm = (form, caballo) => {
   if (form.elements.owner_id && caballo.owner_id) form.elements.owner_id.value = caballo.owner_id;
 };
 
+/* Direcciones legibles: caballo.html?c=relampago · perfil.html?u=val.hernandez */
+window.enlaceCaballo = (c) =>
+  c.slug ? 'caballo.html?c=' + encodeURIComponent(c.slug) : 'caballo.html?id=' + encodeURIComponent(c.id);
+window.enlacePerfil = (p) =>
+  p.username ? 'perfil.html?u=' + encodeURIComponent(p.username) : 'perfil.html?id=' + encodeURIComponent(p.id);
+
 /* Tarjeta de caballo para las listas. fotos = { path: urlFirmada } */
 window.horseCard = (c, dueño, fotos = {}) => {
   const edad = edadTexto(c);
   const foto = c.foto_url && fotos[c.foto_url];
   return `
-  <a class="card horse-card" href="caballo.html?id=${encodeURIComponent(c.id)}">
+  <a class="card horse-card" href="${enlaceCaballo(c)}">
     ${foto ? `<img class="horse-photo" src="${escapar(foto)}" alt="" loading="lazy" />` : ''}
     <div class="horse-title">
       <h3>${escapar(c.nombre)}</h3>
