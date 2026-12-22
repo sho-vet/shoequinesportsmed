@@ -240,11 +240,10 @@ a {
 
 .hero .container {
   display: grid;
-  gap: 2.5rem;
-  min-height: 480px;
+  gap: 2rem;
   align-items: center;
-  padding-top: 4rem;
-  padding-bottom: 4rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
 }
 
 .hero-eyebrow {
@@ -277,17 +276,19 @@ a {
   gap: 1rem;
 }
 
+/* En pantallas angostas el logo va debajo del texto, alineado a la izquierda
+   igual que el título y los botones. Desde 1024px pasa a la derecha. */
 .hero-image {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 /* Logo del hero: el PNG tiene fondo gris; el filtro lo vuelve negro y
    "screen" lo hace desaparecer sobre el azul, dejando el caballo en blanco.
    El ancho se ajusta solo al tamaño de la ventana. */
 .hero-image img {
-  width: clamp(140px, 40vw, 240px);
+  width: clamp(120px, 28vw, 200px);
   height: auto;
   aspect-ratio: 1 / 1;
   object-fit: contain;
@@ -298,6 +299,13 @@ a {
 @media (min-width: 1024px) {
   .hero .container {
     grid-template-columns: 1fr 1fr;
+    min-height: 480px;
+    gap: 2.5rem;
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+  .hero-image {
+    justify-content: center;
   }
   .hero h1 {
     font-size: 3rem;
