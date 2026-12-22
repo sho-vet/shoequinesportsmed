@@ -131,9 +131,11 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js?v=1"></script>
-  <script src="js/portal.js?v=4"></script>
+  <script src="js/portal.js?v=5"></script>
   <script>
-    const id = new URLSearchParams(window.location.search).get('id');
+    const params = new URLSearchParams(window.location.search);
+    const slugPedido = params.get('c');
+    let id = params.get('id');        // se completa con el id real al cargar
     const pageStatus = document.getElementById('page-status');
     const formCaballo = document.getElementById('form-caballo');
     const formRegistro = document.getElementById('form-registro');
@@ -176,13 +178,22 @@
     }
 
     async function cargarCaballo() {
-      const { data, error } = await sb.from('caballos').select('*').eq('id', id).maybeSingle();
+      const { data, error } = await sb
+        .from('caballos')
+        .select('*')
+        .eq(id ? 'id' : 'slug', id || slugPedido)
+        .maybeSingle();
       if (error || !data) {
         document.getElementById('nombre').textContent = 'Caballo no encontrado';
         showStatus(pageStatus, 'Este caballo no existe o no tienes acceso a él.', 'error');
         return false;
       }
       caballo = data;
+      id = data.id;
+      // Deja en la barra la dirección legible (y la actualiza si cambió el nombre)
+      if (data.slug && params.get('c') !== data.slug) {
+        history.replaceState(null, '', 'caballo.html?c=' + encodeURIComponent(data.slug));
+      }
       pintarFicha();
       return true;
     }
@@ -319,7 +330,7 @@
     (async () => {
       ctx = await requireSession();
       if (!ctx) return;
-      if (!id) {
+      if (!id && !slugPedido) {
         window.location.href = 'portal.html';
         return;
       }
